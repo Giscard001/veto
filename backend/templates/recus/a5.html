@@ -1,0 +1,91 @@
+{% extends "recus/base.html" %}
+{% load formatage %}
+
+{% block style %}
+  /* A5 : format « facturette » remis à un professionnel ou classé par le
+     commerce. Plus aéré que le ticket, mais même contenu — deux documents
+     qui divergeraient sur une même vente seraient un problème comptable. */
+  @page { size: A5; margin: 12mm; }
+  body { font-size: 11px; line-height: 1.5; }
+  .commerce { font-size: 18px; }
+  .entete { text-align: left; margin-bottom: 4px; }
+  .bandeau { display: flex; justify-content: space-between; align-items: flex-start; }
+  .numero { font-size: 15px; font-weight: 700; }
+  .meta { text-align: right; }
+  thead th { border-bottom: 1px solid #000; padding-bottom: 4px; }
+  tbody td { padding: 5px 0; border-bottom: 1px solid #ddd; }
+  /* Les colonnes chiffrées sont étroites et doivent rester séparées : sans
+     largeur ni gouttière, « 3 » et « 3 500 » se lisent comme « 33 500 ». */
+  th.montant, td.montant { padding-left: 14px; white-space: nowrap; }
+  .col-qte { width: 12%; }
+  .col-pu { width: 20%; }
+  .col-montant { width: 22%; }
+  .lot { font-size: 9px; color: #444; }
+  tfoot td { padding-top: 8px; }
+  .total { font-size: 15px; }
+  .pied { text-align: left; margin-top: 24px; font-size: 10px; }
+{% endblock %}
+
+{% block contenu %}
+  {% if vente.est_annulee %}
+    <div class="annulee">VENTE ANNULÉE{% if vente.motif_annulation %} — {{ vente.motif_annulation }}{% endif %}</div>
+  {% endif %}
+
+  <div class="bandeau">
+    <div class="entete">
+      {% if commerce.nom %}<div class="commerce">{{ commerce.nom }}</div>{% endif %}
+      {% if commerce.adresse %}<div>{{ commerce.adresse }}</div>{% endif %}
+      {% if commerce.telephone %}<div>Tél. {{ commerce.telephone }}</div>{% endif %}
+    </div>
+    <div class="meta">
+      <div class="numero chiffres">{{ vente.numero }}</div>
+      <div class="chiffres">{{ vente.date|date:"d/m/Y à H:i" }}</div>
+      <div>Vendeur : {{ vente.utilisateur.nom }}</div>
+    </div>
+  </div>
+
+  <div class="separateur"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Désignation</th>
+        <th class="montant col-qte">Qté</th>
+        <th class="montant col-pu">P.U.</th>
+        <th class="montant col-montant">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ligne in lignes %}
+        <tr>
+          {% comment %}
+            Le numéro de lot n'est pas décoratif : c'est lui qui permet de
+            remonter aux ventes concernées en cas de rappel produit.
+          {% endcomment %}
+          <td>
+            {{ ligne.designation }}
+            <div class="lot chiffres">Lot {{ ligne.lot.numero_lot }}</div>
+          </td>
+          <td class="montant">{{ ligne.quantite|quantite }}</td>
+          <td class="montant">{{ ligne.prix_unitaire|montant }}</td>
+          <td class="montant">{{ ligne.sous_total|montant }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="total">
+        <td colspan="3">TOTAL</td>
+        <td class="montant">{{ vente.total|fcfa }}</td>
+      </tr>
+      <tr>
+        <td colspan="3">Réglé en {{ vente.get_methode_paiement_display|lower }}</td>
+        <td class="montant chiffres">{{ vente.total|montant }}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="pied">
+    {% if commerce.mention %}<div>{{ commerce.mention }}</div>{% endif %}
+    <div>Reçu {{ vente.numero }} — conservez ce document.</div>
+  </div>
+{% endblock %}

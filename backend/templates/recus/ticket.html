@@ -1,0 +1,75 @@
+{% extends "recus/base.html" %}
+{% load formatage %}
+
+{% block style %}
+  /* Ticket thermique 80 mm : la largeur imprimable réelle est d'environ
+     72 mm. Tout est en une colonne, en corps 9–11 pt, sans aplat de couleur
+     qu'une thermique ne saurait rendre. */
+  @page { size: 80mm auto; margin: 3mm; }
+  body { width: 74mm; font-size: 10px; line-height: 1.35; }
+  .commerce { font-size: 13px; }
+  .numero { font-size: 12px; font-weight: 700; }
+  td, th { padding: 1px 0; vertical-align: top; }
+  .designation { padding-top: 3px; }
+  .detail { color: #000; font-size: 9px; }
+  .total { font-size: 13px; }
+  .pied { font-size: 9px; margin-top: 8px; }
+{% endblock %}
+
+{% block contenu %}
+  <div class="entete">
+    {% if commerce.nom %}<div class="commerce">{{ commerce.nom }}</div>{% endif %}
+    {% if commerce.adresse %}<div>{{ commerce.adresse }}</div>{% endif %}
+    {% if commerce.telephone %}<div>Tél. {{ commerce.telephone }}</div>{% endif %}
+  </div>
+
+  <div class="separateur"></div>
+
+  {% if vente.est_annulee %}
+    <div class="annulee">VENTE ANNULÉE</div>
+  {% endif %}
+
+  <div class="entete">
+    <div class="numero chiffres">{{ vente.numero }}</div>
+    <div class="chiffres">{{ vente.date|date:"d/m/Y H:i" }}</div>
+    <div>Vendeur : {{ vente.utilisateur.nom }}</div>
+  </div>
+
+  <div class="separateur"></div>
+
+  <table>
+    <tbody>
+      {% for ligne in lignes %}
+        <tr>
+          <td class="designation" colspan="2">{{ ligne.designation }}</td>
+        </tr>
+        <tr>
+          <td class="detail chiffres">
+            {{ ligne.quantite|quantite }} × {{ ligne.prix_unitaire|montant }}
+          </td>
+          <td class="montant">{{ ligne.sous_total|montant }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="separateur"></div>
+
+  <table>
+    <tr class="total">
+      <td>TOTAL</td>
+      <td class="montant">{{ vente.total|fcfa }}</td>
+    </tr>
+    <tr>
+      <td>{{ vente.get_methode_paiement_display }}</td>
+      <td class="montant chiffres">{{ vente.total|montant }}</td>
+    </tr>
+  </table>
+
+  <div class="separateur"></div>
+
+  <div class="pied">
+    {% if commerce.mention %}<div>{{ commerce.mention }}</div>{% endif %}
+    <div>Conservez ce reçu.</div>
+  </div>
+{% endblock %}

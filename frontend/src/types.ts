@@ -131,6 +131,63 @@ export interface ReceptionLot {
   commentaire?: string
 }
 
+// ---------------------------------------------------------------------------
+// Ventes
+// ---------------------------------------------------------------------------
+
+export type MethodePaiement = 'ESPECES'
+export type StatutVente = 'VALIDEE' | 'ANNULEE'
+export type GabaritRecu = 'TICKET' | 'A5'
+
+export interface LigneVente {
+  id: number
+  produit: number
+  designation: string
+  lot: number
+  numero_lot: string
+  date_peremption: string
+  quantite: string
+  prix_unitaire: string
+  sous_total: string
+}
+
+export interface Vente {
+  id: number
+  numero: string
+  date: string
+  utilisateur: number
+  vendeur_nom: string
+  total: string
+  methode_paiement: MethodePaiement
+  methode_paiement_libelle: string
+  statut: StatutVente
+  statut_libelle: string
+  date_annulation: string | null
+  annulee_par: number | null
+  annulee_par_nom: string | null
+  motif_annulation: string
+  lignes: LigneVente[]
+}
+
+/** Ligne d'historique : sans le détail des lignes, trop coûteux à charger. */
+export interface VenteResume {
+  id: number
+  numero: string
+  date: string
+  vendeur_nom: string
+  total: string
+  methode_paiement: MethodePaiement
+  statut: StatutVente
+  statut_libelle: string
+  nombre_lignes: number
+}
+
+/** Ce que la caisse envoie : jamais de prix ni de total, le serveur les établit. */
+export interface CreationVente {
+  articles: { produit: number; quantite: string }[]
+  methode_paiement?: MethodePaiement
+}
+
 export interface SortieStock {
   quantite: string
   /** VENTE est refusé par l'API : une sortie de vente vient de la caisse. */

@@ -223,6 +223,16 @@ if DEBUG:
 # Nombre de jours avant péremption à partir duquel un lot est signalé.
 SEUIL_ALERTE_PEREMPTION_JOURS = env.int("SEUIL_ALERTE_PEREMPTION_JOURS", default=60)
 
+# Coordonnées imprimées sur les reçus. Aucune valeur par défaut plausible :
+# mieux vaut un champ visiblement vide qu'un faux nom sur un document remis
+# au client.
+COMMERCE = {
+    "nom": env("COMMERCE_NOM", default=""),
+    "adresse": env("COMMERCE_ADRESSE", default=""),
+    "telephone": env("COMMERCE_TELEPHONE", default=""),
+    "mention": env("COMMERCE_MENTION", default=""),
+}
+
 # --------------------------------------------------------------------------
 # Journalisation
 # --------------------------------------------------------------------------

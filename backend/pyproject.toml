@@ -25,3 +25,6 @@ testpaths = ["apps"]
 # base distante (Supabase), la création coûte plus cher que les tests eux-mêmes.
 # Après une migration, relancer avec `--create-db` pour repartir d'un schéma neuf.
 addopts = "-ra --strict-markers --reuse-db"
+markers = [
+    "slow: lance un vrai navigateur ou une opération coûteuse (désélectionner avec -m 'not slow')",
+]

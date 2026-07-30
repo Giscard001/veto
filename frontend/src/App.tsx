@@ -7,9 +7,11 @@ import { MiseEnPage } from '@/composants/MiseEnPage'
 import { FournisseurToasts } from '@/composants/Toast'
 import Connexion from '@/pages/Connexion'
 import Fournisseurs from '@/pages/Fournisseurs'
+import HistoriqueVentes from '@/pages/HistoriqueVentes'
 import { SectionAVenir } from '@/pages/SectionAVenir'
 import Stock from '@/pages/Stock'
 import TableauDeBord from '@/pages/TableauDeBord'
+import Vente from '@/pages/Vente'
 
 const clientRequetes = new QueryClient({
   defaultOptions: {
@@ -41,17 +43,8 @@ export default function App() {
                   <Route index element={<TableauDeBord />} />
                   <Route path="stock" element={<Stock />} />
                   <Route path="fournisseurs" element={<Fournisseurs />} />
-                  <Route
-                    path="vente"
-                    element={
-                      <SectionAVenir
-                        titre="Vente"
-                        sousTitre="Encaissement et génération du reçu."
-                        phase="Phase 2 — Ventes & caisse"
-                        contenu="Écran de vente rapide, contrôle de stock en temps réel, déstockage FEFO et reçu PDF."
-                      />
-                    }
-                  />
+                  <Route path="vente" element={<Vente />} />
+                  <Route path="ventes" element={<HistoriqueVentes />} />
                   <Route
                     path="clients"
                     element={

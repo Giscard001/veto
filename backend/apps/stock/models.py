@@ -227,8 +227,18 @@ class MouvementStock(models.Model):
     )
     date = models.DateTimeField("date", default=timezone.now)
 
-    # Le lien vers la vente sera ajouté en Phase 2, quand le modèle Vente
-    # existera. Le déclarer maintenant ferait échouer la migration.
+    # Relie un mouvement à la vente qui l'a provoqué. Nul pour une réception ou
+    # une sortie manuelle. `PROTECT` interdirait de supprimer une vente ayant
+    # bougé du stock ; de toute façon une vente ne se supprime pas, elle
+    # s'annule.
+    vente = models.ForeignKey(
+        "ventes.Vente",
+        verbose_name="vente",
+        on_delete=models.PROTECT,
+        related_name="mouvements",
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         verbose_name = "mouvement de stock"

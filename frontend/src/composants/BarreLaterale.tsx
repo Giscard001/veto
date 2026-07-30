@@ -3,6 +3,7 @@ import {
   Boxes,
   LayoutDashboard,
   LogOut,
+  ReceiptText,
   ShoppingCart,
   Truck,
   Users,
@@ -23,6 +24,7 @@ interface Entree {
 const ENTREES: Entree[] = [
   { vers: '/', libelle: 'Tableau de bord', Icone: LayoutDashboard },
   { vers: '/vente', libelle: 'Vente', Icone: ShoppingCart },
+  { vers: '/ventes', libelle: 'Historique', Icone: ReceiptText },
   { vers: '/stock', libelle: 'Stock', Icone: Boxes },
   { vers: '/clients', libelle: 'Clients', Icone: Users },
   { vers: '/fournisseurs', libelle: 'Fournisseurs', Icone: Truck },

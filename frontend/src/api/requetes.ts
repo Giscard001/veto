@@ -17,13 +17,17 @@ import {
 import { api } from '@/lib/api'
 import type {
   Categorie,
+  CreationVente,
   Fournisseur,
+  GabaritRecu,
   Lot,
   MouvementStock,
   Page,
   Produit,
   ReceptionLot,
   SortieStock,
+  Vente,
+  VenteResume,
 } from '@/types'
 
 export const cles = {
@@ -38,6 +42,8 @@ export const cles = {
     ['lots', 'proches-peremption', jours ?? null] as const,
   mouvements: (filtres?: Record<string, unknown>) =>
     ['mouvements', filtres ?? {}] as const,
+  ventes: (filtres?: Record<string, unknown>) => ['ventes', filtres ?? {}] as const,
+  vente: (id: number) => ['ventes', id] as const,
 }
 
 /** Tout ce que touche une opération de stock, à réinvalider ensemble. */
@@ -234,4 +240,69 @@ export function useMouvements(filtres: Record<string, unknown> = {}) {
     queryKey: cles.mouvements(filtres),
     queryFn: () => lister<MouvementStock>('/mouvements/', filtres),
   })
+}
+
+// ---------------------------------------------------------------------------
+// Ventes
+// ---------------------------------------------------------------------------
+
+export function useVentes(filtres: Record<string, unknown> = {}) {
+  return useQuery({
+    queryKey: cles.ventes(filtres),
+    queryFn: () => lister<VenteResume>('/ventes/', filtres),
+    placeholderData: (precedent) => precedent,
+  })
+}
+
+export function useVente(id: number | null) {
+  return useQuery({
+    queryKey: cles.vente(id ?? 0),
+    queryFn: async () => {
+      const { data } = await api.get<Vente>(`/ventes/${id}/`)
+      return data
+    },
+    enabled: id !== null,
+  })
+}
+
+export function useEncaisser() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (donnees: CreationVente) => {
+      const { data } = await api.post<Vente>('/ventes/', donnees)
+      return data
+    },
+    // Une vente déstocke : le catalogue, les lots et les mouvements changent
+    // tous, en plus de l'historique des ventes.
+    onSuccess: () => {
+      invaliderStock(client)
+      client.invalidateQueries({ queryKey: ['ventes'] })
+    },
+  })
+}
+
+export function useAnnulerVente() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, motif }: { id: number; motif: string }) => {
+      const { data } = await api.post<Vente>(`/ventes/${id}/annuler/`, { motif })
+      return data
+    },
+    onSuccess: () => {
+      invaliderStock(client)
+      client.invalidateQueries({ queryKey: ['ventes'] })
+    },
+  })
+}
+
+/** Ouvre le reçu dans un nouvel onglet, jeton compris. */
+export async function ouvrirRecu(venteId: number, gabarit: GabaritRecu = 'TICKET') {
+  const { data } = await api.get<Blob>(`/ventes/${venteId}/recu/`, {
+    params: { gabarit },
+    responseType: 'blob',
+  })
+  const url = URL.createObjectURL(data)
+  window.open(url, '_blank', 'noopener')
+  // Laisse le temps au navigateur d'ouvrir l'onglet avant de libérer l'URL.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

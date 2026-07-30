@@ -1,0 +1,42 @@
+{% load formatage %}<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reçu {{ vente.numero }}</title>
+    <style>
+      /* Aucune police externe : le rendu doit être identique hors connexion,
+         et une imprimante thermique ne restitue de toute façon que du noir. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        color: #000;
+        /* Fond blanc explicite : sans lui, un navigateur en thème sombre
+           affiche le reçu en négatif à l'aperçu. Un document ne suit pas les
+           préférences d'interface du lecteur. */
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .chiffres { font-variant-numeric: tabular-nums; }
+      .entete { text-align: center; }
+      .commerce { font-weight: 700; }
+      .separateur { border-top: 1px dashed #000; margin: 8px 0; }
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: left; font-weight: 600; }
+      td.montant, th.montant { text-align: right; font-variant-numeric: tabular-nums; }
+      .total { font-weight: 700; }
+      .annulee {
+        text-align: center;
+        font-weight: 700;
+        border: 2px solid #000;
+        padding: 4px;
+        margin-bottom: 8px;
+      }
+      .pied { text-align: center; }
+      {% block style %}{% endblock %}
+    </style>
+  </head>
+  <body>
+    {% block contenu %}{% endblock %}
+  </body>
+</html>

@@ -118,7 +118,13 @@ def sortir_du_lot(
 
 @transaction.atomic
 def reintegrer_dans_lot(
-    *, lot, quantite, utilisateur, motif=MotifMouvement.RETOUR, commentaire=""
+    *,
+    lot,
+    quantite,
+    utilisateur,
+    motif=MotifMouvement.RETOUR,
+    commentaire="",
+    vente=None,
 ):
     """Remet de la quantité dans un lot — retour client ou annulation de vente.
 
@@ -149,6 +155,7 @@ def reintegrer_dans_lot(
         motif=motif,
         commentaire=commentaire,
         utilisateur=utilisateur,
+        vente=vente,
     )
 
 
@@ -168,7 +175,13 @@ def stock_disponible(produit):
 
 @transaction.atomic
 def consommer_fefo(
-    *, produit, quantite, utilisateur, motif=MotifMouvement.VENTE, commentaire=""
+    *,
+    produit,
+    quantite,
+    utilisateur,
+    motif=MotifMouvement.VENTE,
+    commentaire="",
+    vente=None,
 ):
     """Déstocke `quantite` du produit en suivant la règle FEFO.
 
@@ -207,6 +220,7 @@ def consommer_fefo(
             motif=motif,
             commentaire=commentaire,
             utilisateur=utilisateur,
+            vente=vente,
         )
 
         prelevements.append((lot, pris))
