@@ -53,6 +53,22 @@ L'interface écoute sur `http://localhost:5173`.
 - **Django possède le schéma.** Les migrations Django sont la seule voie de modification de la base ; ne jamais altérer le schéma directement depuis le dashboard ou le MCP Supabase, sous peine de divergence avec l'état des migrations.
 - **Aucun secret dans le dépôt.** Tout passe par des variables d'environnement.
 
+## Accès à la base Supabase
+
+Supabase expose par défaut le schéma `public` à son API REST (PostgREST) via les
+rôles `anon` et `authenticated`, joignables avec la clé publishable — une clé
+destinée à être publique. Cette application n'utilise pas PostgREST : Django est
+son unique client et se connecte avec le rôle `postgres`.
+
+Ces droits ont donc été révoqués, y compris pour les tables créées par les
+migrations futures ([`backend/scripts/verrouiller_supabase.sql`](backend/scripts/verrouiller_supabase.sql)).
+Sans cela, le catalogue, les prix d'achat, les marges et l'historique des ventes
+seraient lisibles et modifiables en contournant les permissions par rôle — et une
+écriture directe casserait l'invariant d'auditabilité, puisqu'elle n'émettrait
+aucun `MouvementStock`.
+
+À rejouer uniquement si le projet Supabase est recréé.
+
 ## Conventions
 
 - Interface, libellés et messages d'erreur en **français**. Monnaie : **FCFA**.
