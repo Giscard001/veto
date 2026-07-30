@@ -69,6 +69,34 @@ aucun `MouvementStock`.
 
 À rejouer uniquement si le projet Supabase est recréé.
 
+### Choix du pooler
+
+Le projet utilise le **transaction pooler** (port `6543`), avec
+`POOLER_TRANSACTION=True` et `CONN_MAX_AGE=60`.
+
+Le session pooler (port `5432`) plafonne à 15 clients sur l'offre gratuite :
+avec des connexions persistantes et les quelques requêtes qu'un seul écran lance
+en parallèle, il sature et l'API répond `500 max clients reached`. Le transaction
+pooler accepte beaucoup plus de clients et autorise les connexions persistantes ;
+en contrepartie il ne conserve aucun état de session, d'où la désactivation des
+prepared statements et des curseurs serveur.
+
+Les transactions et les verrous `SELECT ... FOR UPDATE` du déstockage FEFO
+fonctionnent normalement dans ce mode : ils vivent à l'intérieur d'une
+transaction, qui est justement l'unité de regroupement du pooler. Les 35 tests
+des règles de stock passent contre cette configuration.
+
+### Latence en développement
+
+La base est distante (Irlande). Chaque requête SQL coûte ~130 ms d'aller-retour,
+donc un appel d'API qui fait trois requêtes tourne autour de 400 ms. C'est le
+plancher tant que l'application et la base ne sont pas dans la même région.
+
+Le proxy de développement Vite est configuré avec `keepAlive` et vise
+`127.0.0.1` plutôt que `localhost`. Sans cela, chaque appel ouvrait une nouvelle
+connexion TCP vers Django, qui crée un thread par connexion et donc une
+connexion base neuve à chaque fois : ~1 450 ms par appel au lieu de ~400 ms.
+
 ## Conventions
 
 - Interface, libellés et messages d'erreur en **français**. Monnaie : **FCFA**.
