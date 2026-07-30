@@ -1,0 +1,7 @@
+# Normalise les fins de ligne : LF dans le dépôt, quelle que soit la machine.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.svg text
+*.woff2 binary

@@ -1,0 +1,24 @@
+"""Routage racine.
+
+L'API est versionnée sous `/api/v1/` : le mobile Flutter (phase 6) consommera
+la même surface, une version explicite évite de casser un client déployé.
+"""
+
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+
+API = "api/v1/"
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path(API, include("apps.authentification.urls")),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+admin.site.site_header = "Veto — administration"
+admin.site.site_title = "Veto"
+admin.site.index_title = "Gestion"

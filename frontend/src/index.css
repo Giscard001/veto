@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Polices auto-hébergées : aucun appel réseau externe au chargement,
+   l'application doit rester utilisable sur une connexion instable.
+   Les sous-ensembles non latins sont déclarés avec leur `unicode-range` : le
+   navigateur ne télécharge que le latin. En revanche le build les émet tous —
+   à exclure du précache PWA en Phase 5. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* ==========================================================================
+   Jetons de design — direction visuelle de la section 6 du plan.
+   Santé animale, soin, précision, contexte sahélien.
+   ========================================================================== */
+
+@theme {
+  /* --- Couleurs de marque --- */
+  --color-vert-profond: #1f6f5c;
+  --color-vert-profond-clair: #2a8a73;
+  --color-vert-profond-sombre: #175546;
+  --color-ambre: #e0a100;
+  --color-encre: #1a2420;
+
+  /* --- Surfaces --- */
+  --color-surface: #fafaf7;
+  --color-surface-elevee: #ffffff;
+  --color-surface-sourde: #f1f1ec;
+  --color-bordure: #e3e3dc;
+
+  /* --- Texte --- */
+  --color-texte: #1a2420;
+  --color-texte-doux: #5b6560;
+  --color-texte-inverse: #fafaf7;
+
+  /* --- États métier --- */
+  --color-alerte-rouge: #d64545;
+  --color-alerte-rouge-fond: #fdf0f0;
+  --color-alerte-ambre: #e8a33d;
+  --color-alerte-ambre-fond: #fdf6ea;
+  --color-succes: #2f7d55;
+  --color-succes-fond: #eef7f1;
+
+  /* --- Typographie à 3 rôles --- */
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* --- Rayons --- */
+  --radius-carte: 0.875rem;
+
+  /* --- Durées de motion : courtes, le mouvement sert l'usage --- */
+  --duree-rapide: 150ms;
+  --duree-normale: 220ms;
+  --ease-doux: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  * {
+    border-color: var(--color-bordure);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-texte);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv05' 1; /* l à queue : distingue l / I / 1 */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+
+  /* Anneau de focus visible partout : exigence d'accessibilité clavier. */
+  :focus-visible {
+    outline: 2px solid var(--color-vert-profond);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ==========================================================================
+   Utilitaires métier
+   ========================================================================== */
+
+@layer utilities {
+  /* Prix, quantités, totaux : chiffres de même chasse, les colonnes
+     s'alignent et se comparent d'un coup d'œil. */
+  .chiffres {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* Numéros de lot, références produit, numéros de reçu : le mono signale
+     « identifiant à recopier », pas « valeur à lire ». */
+  .code {
+    font-family: var(--font-code);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ==========================================================================
+   Accessibilité — prefers-reduced-motion (section 6 du plan)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

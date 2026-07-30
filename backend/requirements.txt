@@ -1,0 +1,20 @@
+# --- Socle ---
+Django>=6.0,<6.1
+djangorestframework>=3.16
+djangorestframework-simplejwt>=5.5
+django-cors-headers>=4.7
+django-filter>=25.1
+django-environ>=0.12
+
+# --- Base de données ---
+psycopg[binary]>=3.2
+
+# --- Serveur (déploiement) ---
+gunicorn>=23.0
+whitenoise>=6.9
+
+# --- Développement & tests ---
+pytest>=8.4
+pytest-django>=4.11
+ruff>=0.12
+black>=25.1
