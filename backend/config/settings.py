@@ -193,6 +193,13 @@ STORAGES = {
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# En développement, `staticfiles/` n'existe pas tant qu'on n'a pas lancé
+# `collectstatic`. WhiteNoise sert alors les fichiers via les finders de Django
+# plutôt que d'avertir à chaque requête.
+if DEBUG:
+    WHITENOISE_USE_FINDERS = True
+    WHITENOISE_AUTOREFRESH = True
+
 # --------------------------------------------------------------------------
 # Règles métier configurables
 # --------------------------------------------------------------------------

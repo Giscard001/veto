@@ -21,4 +21,7 @@ known-first-party = ["apps", "config"]
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py", "tests.py"]
 testpaths = ["apps"]
-addopts = "-ra --strict-markers"
+# `--reuse-db` évite de recréer la base de test à chaque exécution : contre une
+# base distante (Supabase), la création coûte plus cher que les tests eux-mêmes.
+# Après une migration, relancer avec `--create-db` pour repartir d'un schéma neuf.
+addopts = "-ra --strict-markers --reuse-db"

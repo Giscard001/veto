@@ -14,6 +14,8 @@ API = "api/v1/"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path(API, include("apps.authentification.urls")),
+    path(API, include("apps.catalogue.urls")),
+    path(API, include("apps.stock.urls")),
 ]
 
 if settings.DEBUG:
