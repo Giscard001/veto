@@ -110,7 +110,23 @@ TEMPLATES = [
 # DATABASE_URL=sqlite:///db.sqlite3 en connaissance de cause.
 
 DATABASES = {"default": env.db("DATABASE_URL")}
-DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=60)
+
+# Connexions non persistantes par défaut.
+#
+# Le session pooler de Supabase plafonne à 15 clients simultanés. Une connexion
+# gardée ouverte (`CONN_MAX_AGE > 0`) est retenue même inactive : avec un serveur
+# multi-thread et un écran qui lance plusieurs requêtes en parallèle, le pool
+# sature et l'API répond 500 « max clients reached ».
+#
+# Repasser à une valeur non nulle uniquement en visant le transaction pooler
+# (port 6543), qui accepte beaucoup plus de clients — voir les options ci-dessous.
+DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=0)
+
+# Le transaction pooler ne conserve aucun état entre deux requêtes : ni
+# prepared statements, ni curseurs serveur. Ces deux réglages les désactivent.
+if env.bool("POOLER_TRANSACTION", default=False):
+    DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
+    DISABLE_SERVER_SIDE_CURSORS = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

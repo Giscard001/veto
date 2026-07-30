@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from apps.catalogue.models import Produit
 
-from .models import Fournisseur, Lot, MotifSortie, MouvementStock
+from .models import Fournisseur, Lot, MotifMouvement, MouvementStock
 
 
 class FournisseurSerializer(serializers.ModelSerializer):
@@ -90,14 +90,18 @@ class SortieStockSerializer(serializers.Serializer):
     """Sortie manuelle justifiée : casse, péremption, ajustement d'inventaire."""
 
     quantite = serializers.DecimalField(max_digits=12, decimal_places=3, min_value=0)
-    motif = serializers.ChoiceField(choices=MotifSortie.choices)
+    motif = serializers.ChoiceField(choices=MotifMouvement.choices)
     commentaire = serializers.CharField(required=False, allow_blank=True, default="")
 
     def validate_motif(self, valeur):
-        if valeur == MotifSortie.VENTE:
+        if valeur == MotifMouvement.VENTE:
             raise serializers.ValidationError(
                 "Une sortie pour vente ne se saisit pas à la main : elle est créée "
                 "par l'écran de vente, qui applique le déstockage FEFO."
+            )
+        if valeur == MotifMouvement.RECEPTION:
+            raise serializers.ValidationError(
+                "« Réception » qualifie une entrée de stock, pas une sortie."
             )
         return valeur
 

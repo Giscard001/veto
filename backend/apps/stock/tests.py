@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from apps.catalogue.models import Produit
 from apps.stock import services
-from apps.stock.models import Lot, MotifSortie, MouvementStock, TypeMouvement
+from apps.stock.models import Lot, MotifMouvement, MouvementStock, TypeMouvement
 
 pytestmark = pytest.mark.django_db
 
@@ -106,7 +106,7 @@ def test_fefo_cree_un_mouvement_par_lot_touche(produit, creer_lot, vendeur):
     sorties = MouvementStock.objects.filter(type=TypeMouvement.SORTIE)
     assert sorties.count() == 2
     assert {m.quantite for m in sorties} == {Decimal("3"), Decimal("5")}
-    assert all(m.motif == MotifSortie.VENTE for m in sorties)
+    assert all(m.motif == MotifMouvement.VENTE for m in sorties)
     assert all(m.utilisateur == vendeur for m in sorties)
 
 
@@ -168,6 +168,8 @@ def test_reception_cree_le_lot_et_son_mouvement_entree(produit, fournisseur, adm
     assert mouvement.type == TypeMouvement.ENTREE
     assert mouvement.quantite == Decimal("25")
     assert mouvement.utilisateur == admin
+    # Une entrée doit être qualifiée : « Autre » ne dirait rien au lecteur du journal.
+    assert mouvement.motif == MotifMouvement.RECEPTION
 
 
 def test_sortie_manuelle_journalise_son_motif(produit, creer_lot, admin):
@@ -176,7 +178,7 @@ def test_sortie_manuelle_journalise_son_motif(produit, creer_lot, admin):
     services.sortir_du_lot(
         lot=lot,
         quantite=3,
-        motif=MotifSortie.CASSE,
+        motif=MotifMouvement.CASSE,
         utilisateur=admin,
         commentaire="Flacon cassé au déchargement",
     )
@@ -184,7 +186,7 @@ def test_sortie_manuelle_journalise_son_motif(produit, creer_lot, admin):
     lot.refresh_from_db()
     assert lot.quantite_restante == Decimal("7")
     mouvement = MouvementStock.objects.get(lot=lot, type=TypeMouvement.SORTIE)
-    assert mouvement.motif == MotifSortie.CASSE
+    assert mouvement.motif == MotifMouvement.CASSE
     assert "déchargement" in mouvement.commentaire
 
 
@@ -193,7 +195,7 @@ def test_sortie_refusee_au_dela_du_restant(produit, creer_lot, admin):
 
     with pytest.raises(services.StockInsuffisant):
         services.sortir_du_lot(
-            lot=lot, quantite=5, motif=MotifSortie.CASSE, utilisateur=admin
+            lot=lot, quantite=5, motif=MotifMouvement.CASSE, utilisateur=admin
         )
 
     lot.refresh_from_db()
@@ -207,14 +209,14 @@ def test_sortie_d_un_lot_perime_refusee_sauf_motif_peremption(
 
     with pytest.raises(services.LotPerime):
         services.sortir_du_lot(
-            lot=lot, quantite=1, motif=MotifSortie.CASSE, utilisateur=admin
+            lot=lot, quantite=1, motif=MotifMouvement.CASSE, utilisateur=admin
         )
 
     # Sortir un lot périmé pour destruction reste possible, explicitement.
     services.sortir_du_lot(
         lot=lot,
         quantite=10,
-        motif=MotifSortie.PEREMPTION,
+        motif=MotifMouvement.PEREMPTION,
         utilisateur=admin,
         autoriser_perime=True,
     )

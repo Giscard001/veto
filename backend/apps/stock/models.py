@@ -175,7 +175,15 @@ class TypeMouvement(models.TextChoices):
     AJUSTEMENT = "AJUSTEMENT", "Ajustement"
 
 
-class MotifSortie(models.TextChoices):
+class MotifMouvement(models.TextChoices):
+    """Pourquoi le stock a bougé — dans un sens comme dans l'autre.
+
+    Le motif est la première colonne lue quand on cherche à comprendre un écart
+    d'inventaire : il doit toujours dire quelque chose. `RECEPTION` existe pour
+    qu'une entrée de stock ne soit jamais classée « Autre ».
+    """
+
+    RECEPTION = "RECEPTION", "Réception"
     VENTE = "VENTE", "Vente"
     CASSE = "CASSE", "Casse"
     PEREMPTION = "PEREMPTION", "Péremption"
@@ -205,7 +213,10 @@ class MouvementStock(models.Model):
         validators=[MinValueValidator(0)],
     )
     motif = models.CharField(
-        "motif", max_length=12, choices=MotifSortie.choices, default=MotifSortie.AUTRE
+        "motif",
+        max_length=12,
+        choices=MotifMouvement.choices,
+        default=MotifMouvement.AUTRE,
     )
     commentaire = models.TextField("commentaire", blank=True)
     utilisateur = models.ForeignKey(
