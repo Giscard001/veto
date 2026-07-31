@@ -132,6 +132,28 @@ export interface ReceptionLot {
 }
 
 // ---------------------------------------------------------------------------
+// Clients
+// ---------------------------------------------------------------------------
+
+export type TypeClient = 'PARTICULIER' | 'PROFESSIONNEL'
+
+export interface Client {
+  id: number
+  nom: string
+  /** Purement informatif : sans effet sur les prix. */
+  type: TypeClient
+  type_libelle: string
+  telephone: string
+  remarques: string
+  actif: boolean
+  date_creation: string
+  nombre_achats: number
+  /** `null` quand le client n'a encore rien acheté. */
+  total_achats: string | null
+  dernier_achat: string | null
+}
+
+// ---------------------------------------------------------------------------
 // Ventes
 // ---------------------------------------------------------------------------
 
@@ -157,6 +179,8 @@ export interface Vente {
   date: string
   utilisateur: number
   vendeur_nom: string
+  client: number | null
+  client_nom: string | null
   total: string
   methode_paiement: MethodePaiement
   methode_paiement_libelle: string
@@ -175,6 +199,8 @@ export interface VenteResume {
   numero: string
   date: string
   vendeur_nom: string
+  client: number | null
+  client_nom: string | null
   total: string
   methode_paiement: MethodePaiement
   statut: StatutVente
@@ -186,6 +212,8 @@ export interface VenteResume {
 export interface CreationVente {
   articles: { produit: number; quantite: string }[]
   methode_paiement?: MethodePaiement
+  /** Omis ou `null` pour un client de passage. */
+  client?: number | null
 }
 
 export interface SortieStock {

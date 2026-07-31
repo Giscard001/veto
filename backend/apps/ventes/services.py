@@ -63,11 +63,15 @@ def creer_vente(
     articles,
     utilisateur,
     methode_paiement=MethodePaiement.ESPECES,
+    client=None,
     date=None,
 ):
     """Encaisse une vente.
 
     `articles` est une liste de `{"produit": <id ou Produit>, "quantite": ...}`.
+    `client` est facultatif : une vente sans client est une vente de passage,
+    parfaitement valide. Le type du client n'intervient jamais dans le calcul —
+    le prix est unique pour tous.
     Chaque article est déstocké en FEFO, ce qui peut le répartir sur plusieurs
     lots ; chaque lot ponctionné donne une ligne de vente distincte, afin de
     savoir plus tard exactement d'où venait ce qui a été vendu.
@@ -99,6 +103,7 @@ def creer_vente(
     vente = Vente.objects.create(
         numero=_attribuer_numero(quand),
         utilisateur=utilisateur,
+        client=client,
         date=quand,
         total=Decimal("0"),
         methode_paiement=methode_paiement,

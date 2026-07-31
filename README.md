@@ -45,11 +45,27 @@ npm run dev
 
 L'interface écoute sur `http://localhost:5173`.
 
+### Reçus PDF
+
+Les reçus sont rendus par Chromium, piloté par Playwright. Après
+`pip install -r requirements.txt`, télécharger le navigateur une fois :
+
+```bash
+python -m playwright install chromium
+```
+
+Les coordonnées imprimées sur les reçus se règlent dans `.env`
+(`COMMERCE_NOM`, `COMMERCE_ADRESSE`, `COMMERCE_TELEPHONE`, `COMMERCE_MENTION`).
+Laissées vides, l'en-tête du reçu sort vide : aucune valeur par défaut n'est
+inventée sur un document remis à un client.
+
 ## Règles d'architecture
 
 - **Toute la logique métier est côté serveur** : FEFO, contrôle de stock, totaux, numérotation. Le client n'est jamais une source de vérité.
 - **Le stock d'un produit est dérivé de ses lots** (`SUM(quantite_restante)`), jamais stocké dans un compteur séparé.
 - **Toute variation de stock crée un `MouvementStock`** — l'historique doit rester complet et auditable.
+- **Une vente validée ne se modifie pas.** C'est un document comptable : corriger une erreur passe par l'annulation, qui réintègre chaque quantité dans le lot exact d'où elle venait et laisse une trace datée.
+- **Le prix est unique pour tous.** Le type de client (particulier / professionnel) est une information de contact ; il n'entre dans aucun calcul de montant. Il n'y a pas non plus de vente à crédit, donc aucun solde ni encours n'est suivi.
 - **Django possède le schéma.** Les migrations Django sont la seule voie de modification de la base ; ne jamais altérer le schéma directement depuis le dashboard ou le MCP Supabase, sous peine de divergence avec l'état des migrations.
 - **Aucun secret dans le dépôt.** Tout passe par des variables d'environnement.
 

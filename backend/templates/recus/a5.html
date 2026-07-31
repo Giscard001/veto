@@ -41,6 +41,12 @@
       <div class="numero chiffres">{{ vente.numero }}</div>
       <div class="chiffres">{{ vente.date|date:"d/m/Y à H:i" }}</div>
       <div>Vendeur : {{ vente.utilisateur.nom }}</div>
+      {% if vente.client %}
+        <div>Client : {{ vente.client.nom }}</div>
+        {% if vente.client.telephone %}
+          <div class="chiffres">{{ vente.client.telephone }}</div>
+        {% endif %}
+      {% endif %}
     </div>
   </div>
 

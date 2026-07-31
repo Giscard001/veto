@@ -122,6 +122,13 @@ DATABASES = {"default": env.db("DATABASE_URL")}
 # (port 6543), qui accepte beaucoup plus de clients — voir les options ci-dessous.
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=0)
 
+# Une connexion gardée ouverte peut être fermée sans préavis par le pooler, ou
+# par une coupure réseau. Sans ce contrôle, Django réutilise le socket mort et
+# la requête échoue sur « server closed the connection unexpectedly ». Le
+# contrôle vérifie que la connexion répond avant de la réutiliser, et se
+# reconnecte sinon — le coût est négligeable devant une requête perdue.
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+
 # Le transaction pooler ne conserve aucun état entre deux requêtes : ni
 # prepared statements, ni curseurs serveur. Ces deux réglages les désactivent.
 if env.bool("POOLER_TRANSACTION", default=False):

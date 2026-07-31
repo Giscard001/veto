@@ -103,8 +103,17 @@ class Vente(models.Model):
     )
     motif_annulation = models.TextField("motif d'annulation", blank=True)
 
-    # Le rattachement à un client arrive en Phase 3. Une vente sans client
-    # identifié reste valide : c'est le cas du client de passage.
+    # Nul pour un client de passage, qui reste le cas courant. `PROTECT` parce
+    # qu'une fiche client ne se supprime pas quand elle porte des ventes — elle
+    # se désactive.
+    client = models.ForeignKey(
+        "clients.Client",
+        verbose_name="client",
+        on_delete=models.PROTECT,
+        related_name="ventes",
+        null=True,
+        blank=True,
+    )
 
     objects = VenteQuerySet.as_manager()
 

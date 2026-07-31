@@ -28,6 +28,11 @@ export default function HistoriqueVentes() {
     { cle: 'date', entete: 'Date', rendu: (v) => dateHeure(v.date) },
     { cle: 'vendeur', entete: 'Vendeur', rendu: (v) => v.vendeur_nom },
     {
+      cle: 'client',
+      entete: 'Client',
+      rendu: (v) => v.client_nom ?? <span className="text-texte-doux">Passage</span>,
+    },
+    {
       cle: 'lignes',
       entete: 'Lignes',
       numerique: true,
@@ -112,7 +117,11 @@ function DetailVente({ id, onFermer }: { id: number; onFermer: () => void }) {
         onFermer={onFermer}
         titre={vente?.numero ?? 'Vente'}
         description={
-          vente ? `${dateHeure(vente.date)} · ${vente.vendeur_nom}` : undefined
+          vente
+            ? `${dateHeure(vente.date)} · ${vente.vendeur_nom}${
+                vente.client_nom ? ` · ${vente.client_nom}` : ''
+              }`
+            : undefined
         }
       >
         {isPending || !vente ? (

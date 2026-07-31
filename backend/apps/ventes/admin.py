@@ -22,9 +22,9 @@ class LigneVenteInline(admin.TabularInline):
 
 @admin.register(Vente)
 class VenteAdmin(admin.ModelAdmin):
-    list_display = ["numero", "date", "utilisateur", "total", "statut"]
+    list_display = ["numero", "date", "utilisateur", "client", "total", "statut"]
     list_filter = ["statut", "methode_paiement", "date"]
-    search_fields = ["numero", "utilisateur__nom"]
+    search_fields = ["numero", "utilisateur__nom", "client__nom"]
     date_hierarchy = "date"
     inlines = [LigneVenteInline]
 
@@ -33,6 +33,7 @@ class VenteAdmin(admin.ModelAdmin):
     readonly_fields = [
         "numero",
         "utilisateur",
+        "client",
         "date",
         "total",
         "methode_paiement",

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.clients.models import Client
+
 from .models import FormatRecu, LigneVente, MethodePaiement, Vente
 
 
@@ -28,6 +30,7 @@ class LigneVenteSerializer(serializers.ModelSerializer):
 class VenteSerializer(serializers.ModelSerializer):
     lignes = LigneVenteSerializer(many=True, read_only=True)
     vendeur_nom = serializers.CharField(source="utilisateur.nom", read_only=True)
+    client_nom = serializers.CharField(source="client.nom", read_only=True)
     annulee_par_nom = serializers.CharField(source="annulee_par.nom", read_only=True)
     statut_libelle = serializers.CharField(source="get_statut_display", read_only=True)
     methode_paiement_libelle = serializers.CharField(
@@ -42,6 +45,8 @@ class VenteSerializer(serializers.ModelSerializer):
             "date",
             "utilisateur",
             "vendeur_nom",
+            "client",
+            "client_nom",
             "total",
             "methode_paiement",
             "methode_paiement_libelle",
@@ -60,6 +65,7 @@ class VenteResumeSerializer(serializers.ModelSerializer):
     """Version allégée pour l'historique : les lignes coûtent cher à charger."""
 
     vendeur_nom = serializers.CharField(source="utilisateur.nom", read_only=True)
+    client_nom = serializers.CharField(source="client.nom", read_only=True)
     statut_libelle = serializers.CharField(source="get_statut_display", read_only=True)
     nombre_lignes = serializers.IntegerField(read_only=True)
 
@@ -70,6 +76,8 @@ class VenteResumeSerializer(serializers.ModelSerializer):
             "numero",
             "date",
             "vendeur_nom",
+            "client",
+            "client_nom",
             "total",
             "methode_paiement",
             "statut",
@@ -101,6 +109,15 @@ class CreationVenteSerializer(serializers.Serializer):
     articles = ArticleSerializer(many=True, allow_empty=False)
     methode_paiement = serializers.ChoiceField(
         choices=MethodePaiement.choices, default=MethodePaiement.ESPECES
+    )
+    # Facultatif : une vente sans client est une vente de passage. Seules les
+    # fiches actives sont proposées, mais les ventes déjà rattachées à une fiche
+    # désactivée gardent leur lien.
+    client = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.filter(actif=True),
+        required=False,
+        allow_null=True,
+        default=None,
     )
 
 

@@ -17,6 +17,7 @@ urlpatterns = [
     path(API, include("apps.catalogue.urls")),
     path(API, include("apps.stock.urls")),
     path(API, include("apps.ventes.urls")),
+    path(API, include("apps.clients.urls")),
 ]
 
 if settings.DEBUG:

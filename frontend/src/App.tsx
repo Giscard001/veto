@@ -5,6 +5,7 @@ import { FournisseurAuth } from '@/auth/FournisseurAuth'
 import { RouteProtegee } from '@/auth/RouteProtegee'
 import { MiseEnPage } from '@/composants/MiseEnPage'
 import { FournisseurToasts } from '@/composants/Toast'
+import Clients from '@/pages/Clients'
 import Connexion from '@/pages/Connexion'
 import Fournisseurs from '@/pages/Fournisseurs'
 import HistoriqueVentes from '@/pages/HistoriqueVentes'
@@ -45,17 +46,7 @@ export default function App() {
                   <Route path="fournisseurs" element={<Fournisseurs />} />
                   <Route path="vente" element={<Vente />} />
                   <Route path="ventes" element={<HistoriqueVentes />} />
-                  <Route
-                    path="clients"
-                    element={
-                      <SectionAVenir
-                        titre="Clients"
-                        sousTitre="Particuliers et professionnels."
-                        phase="Phase 3 — Clients"
-                        contenu="Fiches clients et historique d'achats. La vente reste possible sans client identifié."
-                      />
-                    }
-                  />
+                  <Route path="clients" element={<Clients />} />
                 </Route>
               </Route>
 

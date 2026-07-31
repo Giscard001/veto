@@ -37,7 +37,7 @@ class VenteViewSet(
     ordering_fields = ["date", "total", "numero"]
 
     def get_queryset(self):
-        queryset = Vente.objects.select_related("utilisateur", "annulee_par")
+        queryset = Vente.objects.select_related("utilisateur", "annulee_par", "client")
 
         # Le plan (section 8) réserve la vue d'ensemble à l'administrateur ;
         # un vendeur ne consulte que ses propres ventes.
@@ -64,6 +64,7 @@ class VenteViewSet(
                 articles=serializer.validated_data["articles"],
                 utilisateur=request.user,
                 methode_paiement=serializer.validated_data["methode_paiement"],
+                client=serializer.validated_data.get("client"),
             )
         except StockInsuffisant as echec:
             # 409 plutôt que 400 : la requête est bien formée, c'est l'état du

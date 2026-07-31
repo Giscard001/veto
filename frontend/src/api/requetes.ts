@@ -17,6 +17,7 @@ import {
 import { api } from '@/lib/api'
 import type {
   Categorie,
+  Client,
   CreationVente,
   Fournisseur,
   GabaritRecu,
@@ -44,6 +45,8 @@ export const cles = {
     ['mouvements', filtres ?? {}] as const,
   ventes: (filtres?: Record<string, unknown>) => ['ventes', filtres ?? {}] as const,
   vente: (id: number) => ['ventes', id] as const,
+  clients: (filtres?: Record<string, unknown>) => ['clients', filtres ?? {}] as const,
+  achatsClient: (id: number) => ['clients', id, 'achats'] as const,
 }
 
 /** Tout ce que touche une opération de stock, à réinvalider ensemble. */
@@ -277,6 +280,8 @@ export function useEncaisser() {
     onSuccess: () => {
       invaliderStock(client)
       client.invalidateQueries({ queryKey: ['ventes'] })
+      // Les agrégats d'achat du client changent aussi.
+      client.invalidateQueries({ queryKey: ['clients'] })
     },
   })
 }
@@ -291,7 +296,53 @@ export function useAnnulerVente() {
     onSuccess: () => {
       invaliderStock(client)
       client.invalidateQueries({ queryKey: ['ventes'] })
+      client.invalidateQueries({ queryKey: ['clients'] })
     },
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Clients
+// ---------------------------------------------------------------------------
+
+export function useClients(filtres: Record<string, unknown> = {}) {
+  return useQuery({
+    queryKey: cles.clients(filtres),
+    queryFn: () => lister<Client>('/clients/', { page_size: 200, ...filtres }),
+    placeholderData: (precedent) => precedent,
+  })
+}
+
+export function useAchatsClient(id: number | null) {
+  return useQuery({
+    queryKey: cles.achatsClient(id ?? 0),
+    queryFn: () => lister<VenteResume>(`/clients/${id}/achats/`, { page_size: 100 }),
+    enabled: id !== null,
+  })
+}
+
+type BrouillonClient = Partial<
+  Pick<Client, 'nom' | 'type' | 'telephone' | 'remarques' | 'actif'>
+>
+
+export function useEnregistrerClient() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, ...donnees }: BrouillonClient & { id?: number }) => {
+      const reponse = id
+        ? await api.patch<Client>(`/clients/${id}/`, donnees)
+        : await api.post<Client>('/clients/', donnees)
+      return reponse.data
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ['clients'] }),
+  })
+}
+
+export function useDesactiverClient() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api.delete(`/clients/${id}/`),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['clients'] }),
   })
 }
 

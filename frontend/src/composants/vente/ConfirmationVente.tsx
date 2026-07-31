@@ -68,6 +68,16 @@ export function ConfirmationVente({
         >
           {vente.numero}
         </motion.p>
+        {vente.client_nom && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.18 }}
+            className="text-texte-doux mt-1 text-sm"
+          >
+            {vente.client_nom}
+          </motion.p>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 8 }}

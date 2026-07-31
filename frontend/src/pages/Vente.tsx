@@ -5,12 +5,13 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useEncaisser, useProduits } from '@/api/requetes'
 import { Bouton } from '@/composants/Bouton'
 import { ConfirmationVente } from '@/composants/vente/ConfirmationVente'
+import { SelecteurClient } from '@/composants/vente/SelecteurClient'
 import { useToasts } from '@/composants/contexte-toasts'
 import { messageErreur } from '@/lib/api'
 import { montant, nombre } from '@/lib/format'
 import { TRANSITION_RAPIDE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import type { Produit, Vente as TypeVente } from '@/types'
+import type { Client, Produit, Vente as TypeVente } from '@/types'
 
 interface LignePanier {
   produit: Produit
@@ -20,6 +21,7 @@ interface LignePanier {
 export default function Vente() {
   const [recherche, setRecherche] = useState('')
   const [panier, setPanier] = useState<LignePanier[]>([])
+  const [client, setClient] = useState<Client | null>(null)
   const [venteConfirmee, setVenteConfirmee] = useState<TypeVente | null>(null)
   const champRecherche = useRef<HTMLInputElement>(null)
 
@@ -109,8 +111,12 @@ export default function Vente() {
           produit: ligne.produit.id,
           quantite: String(ligne.quantite),
         })),
+        client: client?.id ?? null,
       })
       setPanier([])
+      // Le client n'est pas conservé d'une vente à l'autre : l'oublier ferait
+      // rattacher l'achat du client suivant à la mauvaise fiche.
+      setClient(null)
       setVenteConfirmee(vente)
     } catch (echec) {
       toasts.erreur(messageErreur(echec, "La vente n'a pas pu être enregistrée."))
@@ -199,6 +205,8 @@ export default function Vente() {
               </span>
             )}
           </header>
+
+          <SelecteurClient client={client} onChanger={setClient} />
 
           <div className="max-h-[50vh] overflow-y-auto">
             <AnimatePresence initial={false}>
