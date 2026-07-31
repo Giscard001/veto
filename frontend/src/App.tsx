@@ -9,7 +9,7 @@ import Clients from '@/pages/Clients'
 import Connexion from '@/pages/Connexion'
 import Fournisseurs from '@/pages/Fournisseurs'
 import HistoriqueVentes from '@/pages/HistoriqueVentes'
-import { SectionAVenir } from '@/pages/SectionAVenir'
+import Rapports from '@/pages/Rapports'
 import Stock from '@/pages/Stock'
 import TableauDeBord from '@/pages/TableauDeBord'
 import Vente from '@/pages/Vente'
@@ -52,17 +52,7 @@ export default function App() {
 
               <Route element={<RouteProtegee adminSeulement />}>
                 <Route element={<MiseEnPage />}>
-                  <Route
-                    path="rapports"
-                    element={
-                      <SectionAVenir
-                        titre="Rapports"
-                        sousTitre="Analyse de l'activité."
-                        phase="Phase 4 — Tableau de bord & rapports"
-                        contenu="Top produits, valeur du stock, produits périmés, ventes par période, exports CSV et PDF."
-                      />
-                    }
-                  />
+                  <Route path="rapports" element={<Rapports />} />
                 </Route>
               </Route>
 

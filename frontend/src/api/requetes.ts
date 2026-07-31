@@ -22,11 +22,16 @@ import type {
   Fournisseur,
   GabaritRecu,
   Lot,
+  LotSurveille,
   MouvementStock,
   Page,
   Produit,
+  RapportVentes,
   ReceptionLot,
   SortieStock,
+  TableauDeBord,
+  TopProduit,
+  ValeurStock,
   Vente,
   VenteResume,
 } from '@/types'
@@ -47,6 +52,13 @@ export const cles = {
   vente: (id: number) => ['ventes', id] as const,
   clients: (filtres?: Record<string, unknown>) => ['clients', filtres ?? {}] as const,
   achatsClient: (id: number) => ['clients', id, 'achats'] as const,
+  tableauDeBord: ['rapports', 'tableau-de-bord'] as const,
+  topProduits: (periode: Record<string, unknown>) =>
+    ['rapports', 'top-produits', periode] as const,
+  valeurStock: ['rapports', 'valeur-stock'] as const,
+  peremptions: ['rapports', 'peremptions'] as const,
+  rapportVentes: (periode: Record<string, unknown>) =>
+    ['rapports', 'ventes', periode] as const,
 }
 
 /** Tout ce que touche une opération de stock, à réinvalider ensemble. */
@@ -344,6 +356,99 @@ export function useDesactiverClient() {
     mutationFn: (id: number) => api.delete(`/clients/${id}/`),
     onSuccess: () => client.invalidateQueries({ queryKey: ['clients'] }),
   })
+}
+
+// ---------------------------------------------------------------------------
+// Rapports
+// ---------------------------------------------------------------------------
+
+export function useTableauDeBord() {
+  return useQuery({
+    queryKey: cles.tableauDeBord,
+    queryFn: async () => {
+      const { data } = await api.get<TableauDeBord>('/rapports/tableau-de-bord/')
+      return data
+    },
+    // Le tableau de bord doit refléter la caisse : un chiffre du jour figé
+    // pendant dix minutes serait pire que pas de chiffre du tout.
+    staleTime: 15_000,
+  })
+}
+
+export function useTopProduits(periode: { debut: string; fin: string }) {
+  return useQuery({
+    queryKey: cles.topProduits(periode),
+    queryFn: async () => {
+      const { data } = await api.get<{ resultats: TopProduit[] }>(
+        '/rapports/top-produits/',
+        { params: periode },
+      )
+      return data.resultats
+    },
+  })
+}
+
+export function useValeurStock() {
+  return useQuery({
+    queryKey: cles.valeurStock,
+    queryFn: async () => {
+      const { data } = await api.get<ValeurStock>('/rapports/valeur-stock/')
+      return data
+    },
+  })
+}
+
+export function usePeremptions() {
+  return useQuery({
+    queryKey: cles.peremptions,
+    queryFn: async () => {
+      const { data } = await api.get<{
+        perimes: LotSurveille[]
+        proches: LotSurveille[]
+      }>('/rapports/peremptions/')
+      return data
+    },
+  })
+}
+
+export function useRapportVentes(periode: { debut: string; fin: string }) {
+  return useQuery({
+    queryKey: cles.rapportVentes(periode),
+    queryFn: async () => {
+      const { data } = await api.get<RapportVentes>('/rapports/ventes/', {
+        params: periode,
+      })
+      return data
+    },
+  })
+}
+
+/**
+ * Télécharge un export CSV.
+ *
+ * Le paramètre s'appelle `export` et non `format` : DRF réserve `format` à la
+ * négociation de contenu et répond 404 sur une valeur inconnue.
+ */
+export async function telechargerCsv(
+  chemin: string,
+  params: Record<string, string> = {},
+) {
+  const { data, headers } = await api.get<Blob>(chemin, {
+    params: { ...params, export: 'csv' },
+    responseType: 'blob',
+  })
+
+  const entete = String(headers['content-disposition'] ?? '')
+  const nom = /filename="([^"]+)"/.exec(entete)?.[1] ?? 'export.csv'
+
+  const url = URL.createObjectURL(data)
+  const lien = document.createElement('a')
+  lien.href = url
+  lien.download = nom
+  document.body.appendChild(lien)
+  lien.click()
+  lien.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
 /** Ouvre le reçu dans un nouvel onglet, jeton compris. */

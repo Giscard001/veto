@@ -208,6 +208,90 @@ export interface VenteResume {
   nombre_lignes: number
 }
 
+// ---------------------------------------------------------------------------
+// Rapports
+// ---------------------------------------------------------------------------
+
+export interface Agregat {
+  total: string
+  nombre: number
+}
+
+export interface Alertes {
+  stock_bas: number
+  lots_perimes: number
+  lots_proches_peremption: number
+  seuil_peremption_jours: number
+}
+
+export interface TableauDeBord {
+  date: string
+  /** COMMERCE pour un admin, PERSONNELLE pour un vendeur : les montants n'ont
+   *  pas la même signification, l'interface doit le dire. */
+  portee: 'COMMERCE' | 'PERSONNELLE'
+  jour: Agregat
+  semaine: Agregat
+  mois: Agregat
+  alertes: Alertes
+}
+
+export interface TopProduit {
+  produit: number
+  nom: string
+  reference: string
+  unite: UniteVente
+  quantite_vendue: string
+  montant_vendu: string
+  nombre_ventes: number
+}
+
+export interface ValeurCategorie {
+  valeur_achat: string
+  valeur_vente: string
+  nombre_lots: number
+}
+
+export interface ValeurStock {
+  vendable: ValeurCategorie
+  perime: ValeurCategorie
+  marge_potentielle: string
+}
+
+export interface LotSurveille {
+  id: number
+  numero_lot: string
+  produit_nom: string
+  produit_reference: string
+  fournisseur_nom: string
+  date_peremption: string
+  jours_avant_peremption: number
+  quantite_restante: string
+  valeur_achat: string
+}
+
+export interface JourVentes {
+  jour: string
+  total: string
+  nombre: number
+}
+
+export interface RapportVentes {
+  debut: string
+  fin: string
+  total: string
+  nombre: number
+  par_jour: JourVentes[]
+  ventes: {
+    id: number
+    numero: string
+    date: string
+    vendeur_nom: string
+    client_nom: string | null
+    nombre_lignes: number
+    total: string
+  }[]
+}
+
 /** Ce que la caisse envoie : jamais de prix ni de total, le serveur les établit. */
 export interface CreationVente {
   articles: { produit: number; quantite: string }[]
