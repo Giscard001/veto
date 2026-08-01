@@ -98,6 +98,15 @@ export default function Connexion() {
             {envoi ? 'Connexion…' : 'Se connecter'}
           </Bouton>
         </form>
+
+        {/* Sans cette phrase, quelqu'un qui n'arrive pas à se connecter cherche
+            un bouton « s'inscrire » qui n'existera jamais : l'application donne
+            accès aux prix d'achat et aux ventes, les comptes sont donc créés par
+            le responsable. Autant le dire plutôt que de laisser une impasse. */}
+        <p className="text-texte-doux mt-6 text-center text-sm">
+          Pas de compte ? Les accès sont créés par le responsable du commerce.
+          Rapprochez-vous de lui.
+        </p>
       </motion.div>
     </div>
   )

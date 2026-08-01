@@ -7,6 +7,7 @@ import {
   ScrollText,
   ShoppingCart,
   Truck,
+  UserCog,
   Users,
 } from 'lucide-react'
 import { motion } from 'motion/react'
@@ -31,6 +32,12 @@ const ENTREES: Entree[] = [
   { vers: '/fournisseurs', libelle: 'Fournisseurs', Icone: Truck },
   { vers: '/rapports', libelle: 'Rapports', Icone: BarChart3, adminSeulement: true },
   { vers: '/journal', libelle: 'Journal', Icone: ScrollText, adminSeulement: true },
+  {
+    vers: '/utilisateurs',
+    libelle: 'Utilisateurs',
+    Icone: UserCog,
+    adminSeulement: true,
+  },
 ]
 
 export function BarreLaterale({ onNaviguer }: { onNaviguer?: () => void }) {

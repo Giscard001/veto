@@ -14,6 +14,7 @@ import Journal from '@/pages/Journal'
 import Rapports from '@/pages/Rapports'
 import Stock from '@/pages/Stock'
 import TableauDeBord from '@/pages/TableauDeBord'
+import Utilisateurs from '@/pages/Utilisateurs'
 import Vente from '@/pages/Vente'
 
 const clientRequetes = new QueryClient({
@@ -61,6 +62,7 @@ export default function App() {
                   <Route element={<MiseEnPage />}>
                     <Route path="rapports" element={<Rapports />} />
                     <Route path="journal" element={<Journal />} />
+                    <Route path="utilisateurs" element={<Utilisateurs />} />
                   </Route>
                 </Route>
 
