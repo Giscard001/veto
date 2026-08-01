@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { FournisseurAuth } from '@/auth/FournisseurAuth'
@@ -9,6 +10,7 @@ import Clients from '@/pages/Clients'
 import Connexion from '@/pages/Connexion'
 import Fournisseurs from '@/pages/Fournisseurs'
 import HistoriqueVentes from '@/pages/HistoriqueVentes'
+import Journal from '@/pages/Journal'
 import Rapports from '@/pages/Rapports'
 import Stock from '@/pages/Stock'
 import TableauDeBord from '@/pages/TableauDeBord'
@@ -33,34 +35,41 @@ const clientRequetes = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={clientRequetes}>
-      <BrowserRouter>
-        <FournisseurAuth>
-          <FournisseurToasts>
-            <Routes>
-              <Route path="/connexion" element={<Connexion />} />
+      {/* La règle CSS `prefers-reduced-motion` ne touche pas les animations
+          pilotées en JavaScript. `reducedMotion="user"` fait que Motion suit
+          lui aussi la préférence système : sans elle, la moitié du mouvement
+          resterait active pour les personnes qui l'ont désactivé. */}
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <FournisseurAuth>
+            <FournisseurToasts>
+              <Routes>
+                <Route path="/connexion" element={<Connexion />} />
 
-              <Route element={<RouteProtegee />}>
-                <Route element={<MiseEnPage />}>
-                  <Route index element={<TableauDeBord />} />
-                  <Route path="stock" element={<Stock />} />
-                  <Route path="fournisseurs" element={<Fournisseurs />} />
-                  <Route path="vente" element={<Vente />} />
-                  <Route path="ventes" element={<HistoriqueVentes />} />
-                  <Route path="clients" element={<Clients />} />
+                <Route element={<RouteProtegee />}>
+                  <Route element={<MiseEnPage />}>
+                    <Route index element={<TableauDeBord />} />
+                    <Route path="stock" element={<Stock />} />
+                    <Route path="fournisseurs" element={<Fournisseurs />} />
+                    <Route path="vente" element={<Vente />} />
+                    <Route path="ventes" element={<HistoriqueVentes />} />
+                    <Route path="clients" element={<Clients />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route element={<RouteProtegee adminSeulement />}>
-                <Route element={<MiseEnPage />}>
-                  <Route path="rapports" element={<Rapports />} />
+                <Route element={<RouteProtegee adminSeulement />}>
+                  <Route element={<MiseEnPage />}>
+                    <Route path="rapports" element={<Rapports />} />
+                    <Route path="journal" element={<Journal />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </FournisseurToasts>
-        </FournisseurAuth>
-      </BrowserRouter>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </FournisseurToasts>
+          </FournisseurAuth>
+        </BrowserRouter>
+      </MotionConfig>
     </QueryClientProvider>
   )
 }

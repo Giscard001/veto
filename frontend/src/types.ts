@@ -209,6 +209,33 @@ export interface VenteResume {
 }
 
 // ---------------------------------------------------------------------------
+// Journal d'activité
+// ---------------------------------------------------------------------------
+
+export type ActionJournal =
+  | 'CREATION'
+  | 'MODIFICATION'
+  | 'DESACTIVATION'
+  | 'REACTIVATION'
+  | 'RECEPTION_STOCK'
+  | 'SORTIE_STOCK'
+  | 'ANNULATION_VENTE'
+  | 'CONNEXION'
+
+export interface EntreeJournal {
+  id: number
+  date: string
+  utilisateur: number
+  utilisateur_nom: string
+  action: ActionJournal
+  action_libelle: string
+  entite: string
+  entite_id: string
+  description: string
+  details: Record<string, unknown>
+}
+
+// ---------------------------------------------------------------------------
 // Rapports
 // ---------------------------------------------------------------------------
 

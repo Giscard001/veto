@@ -14,6 +14,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from apps.authentification.journal import ActionJournal, journaliser
 from apps.catalogue.models import Produit
 from apps.stock import services as services_stock
 
@@ -168,5 +169,13 @@ def annuler_vente(*, vente, utilisateur, motif=""):
     vente.motif_annulation = motif
     vente.save(
         update_fields=["statut", "date_annulation", "annulee_par", "motif_annulation"]
+    )
+    journaliser(
+        utilisateur=utilisateur,
+        action=ActionJournal.ANNULATION_VENTE,
+        entite="Vente",
+        entite_id=vente.pk,
+        description=f"Annulation de la vente {vente.numero} ({vente.total} FCFA)",
+        details={"numero": vente.numero, "total": str(vente.total), "motif": motif},
     )
     return vente

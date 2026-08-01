@@ -2,7 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import Utilisateur
+from .models import JournalActivite, Utilisateur
 
 
 class UtilisateurSerializer(serializers.ModelSerializer):
@@ -59,6 +59,29 @@ class ChangementMotDePasseSerializer(serializers.Serializer):
         utilisateur.set_password(self.validated_data["nouveau_mot_de_passe"])
         utilisateur.save(update_fields=["password"])
         return utilisateur
+
+
+class JournalActiviteSerializer(serializers.ModelSerializer):
+    utilisateur_nom = serializers.CharField(source="utilisateur.nom", read_only=True)
+    action_libelle = serializers.CharField(source="get_action_display", read_only=True)
+
+    class Meta:
+        model = JournalActivite
+        fields = [
+            "id",
+            "date",
+            "utilisateur",
+            "utilisateur_nom",
+            "action",
+            "action_libelle",
+            "entite",
+            "entite_id",
+            "description",
+            "details",
+        ]
+        # Tout est en lecture seule : un journal qu'on peut retoucher ne prouve
+        # rien.
+        read_only_fields = fields
 
 
 class ConnexionSerializer(TokenObtainPairSerializer):

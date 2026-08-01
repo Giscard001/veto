@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   LogOut,
   ReceiptText,
+  ScrollText,
   ShoppingCart,
   Truck,
   Users,
@@ -29,14 +30,15 @@ const ENTREES: Entree[] = [
   { vers: '/clients', libelle: 'Clients', Icone: Users },
   { vers: '/fournisseurs', libelle: 'Fournisseurs', Icone: Truck },
   { vers: '/rapports', libelle: 'Rapports', Icone: BarChart3, adminSeulement: true },
+  { vers: '/journal', libelle: 'Journal', Icone: ScrollText, adminSeulement: true },
 ]
 
-export function BarreLaterale() {
+export function BarreLaterale({ onNaviguer }: { onNaviguer?: () => void }) {
   const { utilisateur, estAdmin, deconnecter } = useAuth()
   const entrees = ENTREES.filter((e) => !e.adminSeulement || estAdmin)
 
   return (
-    <aside className="border-bordure bg-surface-elevee flex w-64 shrink-0 flex-col border-r">
+    <aside className="border-bordure bg-surface-elevee flex h-full w-64 shrink-0 flex-col border-r">
       <div className="px-6 py-6">
         <p className="font-display text-vert-profond text-2xl leading-none font-semibold">
           Veto
@@ -44,12 +46,13 @@ export function BarreLaterale() {
         <p className="text-texte-doux mt-1 text-xs">Gestion vétérinaire</p>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {entrees.map(({ vers, libelle, Icone }) => (
           <NavLink
             key={vers}
             to={vers}
             end={vers === '/'}
+            onClick={onNaviguer}
             className={({ isActive }) =>
               cn(
                 'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',

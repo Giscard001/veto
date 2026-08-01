@@ -19,6 +19,7 @@ import type {
   Categorie,
   Client,
   CreationVente,
+  EntreeJournal,
   Fournisseur,
   GabaritRecu,
   Lot,
@@ -59,6 +60,7 @@ export const cles = {
   peremptions: ['rapports', 'peremptions'] as const,
   rapportVentes: (periode: Record<string, unknown>) =>
     ['rapports', 'ventes', periode] as const,
+  journal: (filtres?: Record<string, unknown>) => ['journal', filtres ?? {}] as const,
 }
 
 /** Tout ce que touche une opération de stock, à réinvalider ensemble. */
@@ -355,6 +357,18 @@ export function useDesactiverClient() {
   return useMutation({
     mutationFn: (id: number) => api.delete(`/clients/${id}/`),
     onSuccess: () => client.invalidateQueries({ queryKey: ['clients'] }),
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Journal d'activité
+// ---------------------------------------------------------------------------
+
+export function useJournal(filtres: Record<string, unknown> = {}) {
+  return useQuery({
+    queryKey: cles.journal(filtres),
+    queryFn: () => lister<EntreeJournal>('/journal/', filtres),
+    placeholderData: (precedent) => precedent,
   })
 }
 

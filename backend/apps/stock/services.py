@@ -17,6 +17,8 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.authentification.journal import ActionJournal, journaliser
+
 from .models import Lot, MotifMouvement, MouvementStock, TypeMouvement
 
 
@@ -73,6 +75,24 @@ def receptionner_lot(
         commentaire=commentaire,
         utilisateur=utilisateur,
     )
+    journaliser(
+        utilisateur=utilisateur,
+        action=ActionJournal.RECEPTION_STOCK,
+        entite="Lot",
+        entite_id=lot.pk,
+        description=(
+            f"Réception de {quantite} × {produit.nom} "
+            f"(lot {numero_lot}, {fournisseur.nom})"
+        ),
+        details={
+            "produit": produit.pk,
+            "fournisseur": fournisseur.pk,
+            "numero_lot": numero_lot,
+            "quantite": str(quantite),
+            "prix_achat": str(prix_achat),
+            "date_peremption": str(date_peremption),
+        },
+    )
     return lot
 
 
@@ -106,7 +126,7 @@ def sortir_du_lot(
     lot_verrouille.quantite_restante -= quantite
     lot_verrouille.save(update_fields=["quantite_restante"])
 
-    return MouvementStock.objects.create(
+    mouvement = MouvementStock.objects.create(
         lot=lot_verrouille,
         type=TypeMouvement.SORTIE,
         quantite=quantite,
@@ -114,6 +134,22 @@ def sortir_du_lot(
         commentaire=commentaire,
         utilisateur=utilisateur,
     )
+    journaliser(
+        utilisateur=utilisateur,
+        action=ActionJournal.SORTIE_STOCK,
+        entite="Lot",
+        entite_id=lot_verrouille.pk,
+        description=(
+            f"Sortie de {quantite} × {lot_verrouille.produit.nom} "
+            f"(lot {lot_verrouille.numero_lot}) — {MotifMouvement(motif).label.lower()}"
+        ),
+        details={
+            "motif": motif,
+            "quantite": str(quantite),
+            "commentaire": commentaire,
+        },
+    )
+    return mouvement
 
 
 @transaction.atomic

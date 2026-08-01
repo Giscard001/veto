@@ -34,10 +34,19 @@
   --color-texte-doux: #5b6560;
   --color-texte-inverse: #fafaf7;
 
-  /* --- États métier --- */
-  --color-alerte-rouge: #d64545;
+  /* --- États métier ---
+     Les teintes indicatives du plan (`#D64545`, `#E8A33D`) ne passent pas le
+     contraste AA sur leur propre fond : 3,94:1 et 2,01:1 pour un seuil de
+     4,5:1 — illisibles précisément là où il faut lire une alerte. Elles sont
+     assombries jusqu'à passer, en gardant la même teinte.
+
+     Une seule valeur par état suffit : ces rouges et ambres foncés passent
+     aussi bien en texte sur fond clair (5,97:1 et 5,46:1) qu'en fond plein
+     sous du texte blanc (6,63:1). Deux variantes auraient obligé chaque appel
+     à choisir la bonne, donc à se tromper un jour. */
+  --color-alerte-rouge: #a83232;
   --color-alerte-rouge-fond: #fdf0f0;
-  --color-alerte-ambre: #e8a33d;
+  --color-alerte-ambre: #8c5a00;
   --color-alerte-ambre-fond: #fdf6ea;
   --color-succes: #2f7d55;
   --color-succes-fond: #eef7f1;

@@ -84,3 +84,61 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
     @property
     def est_vendeur(self):
         return self.role == Role.VENDEUR
+
+
+class ActionJournal(models.TextChoices):
+    CREATION = "CREATION", "Création"
+    MODIFICATION = "MODIFICATION", "Modification"
+    DESACTIVATION = "DESACTIVATION", "Désactivation"
+    REACTIVATION = "REACTIVATION", "Réactivation"
+    RECEPTION_STOCK = "RECEPTION_STOCK", "Réception de stock"
+    SORTIE_STOCK = "SORTIE_STOCK", "Sortie de stock"
+    ANNULATION_VENTE = "ANNULATION_VENTE", "Annulation de vente"
+    CONNEXION = "CONNEXION", "Connexion"
+
+
+class JournalActivite(models.Model):
+    """Trace horodatée des actions sensibles (module 6 du plan).
+
+    Le journal répond à une question précise : « qui a fait ça, et quand ? ».
+    Il ne remplace pas les `MouvementStock`, qui disent ce qu'est devenu le
+    stock ; il dit qui en a décidé.
+
+    Une entrée n'est jamais modifiée ni supprimée. Un journal qu'on peut
+    retoucher ne prouve rien, c'est pourquoi l'API et l'admin le servent en
+    lecture seule.
+    """
+
+    utilisateur = models.ForeignKey(
+        "authentification.Utilisateur",
+        verbose_name="utilisateur",
+        on_delete=models.PROTECT,
+        related_name="activites",
+    )
+    action = models.CharField("action", max_length=20, choices=ActionJournal.choices)
+
+    # L'entité est stockée sous forme de texte plutôt qu'en clé étrangère : une
+    # entrée doit rester lisible même si l'objet visé disparaît, et le journal
+    # ne doit jamais empêcher une suppression.
+    entite = models.CharField("entité", max_length=50)
+    entite_id = models.CharField("identifiant", max_length=50, blank=True)
+    description = models.CharField(
+        "description",
+        max_length=300,
+        help_text="Phrase lisible telle qu'elle sera affichée dans le journal.",
+    )
+    details = models.JSONField("détails", default=dict, blank=True)
+    date = models.DateTimeField("date", default=timezone.now, db_index=True)
+
+    class Meta:
+        verbose_name = "activité"
+        verbose_name_plural = "journal d'activité"
+        ordering = ["-date", "-id"]
+        indexes = [
+            models.Index(fields=["-date"]),
+            models.Index(fields=["utilisateur", "-date"]),
+            models.Index(fields=["entite", "entite_id"]),
+        ]
+
+    def __str__(self):
+        return f"{self.date:%d/%m/%Y %H:%M} — {self.description}"
