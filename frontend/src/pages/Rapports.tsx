@@ -13,6 +13,7 @@ import { Badge } from '@/composants/Badge'
 import { Bouton } from '@/composants/Bouton'
 import { Carte } from '@/composants/Carte'
 import { EnTetePage } from '@/composants/EnTetePage'
+import { EtatErreur } from '@/composants/EtatErreur'
 import { Tableau, type Colonne } from '@/composants/Tableau'
 import { useToasts } from '@/composants/contexte-toasts'
 import { messageErreur } from '@/lib/api'
@@ -168,8 +169,11 @@ function OngletVentes({
   periode: { debut: string; fin: string }
   onExporter: (chemin: string, params?: Record<string, string>) => void
 }) {
-  const { data, isPending } = useRapportVentes(periode)
+  const { data, isPending, isError, refetch } = useRapportVentes(periode)
   const maximum = Math.max(1, ...(data?.par_jour ?? []).map((j) => Number(j.total)))
+
+  // Un échec de chargement ne doit pas se lire comme une période sans vente.
+  if (isError) return <EtatErreur onReessayer={() => refetch()} />
 
   return (
     <>
@@ -275,7 +279,10 @@ function OngletTopProduits({
   periode: { debut: string; fin: string }
   onExporter: (chemin: string, params?: Record<string, string>) => void
 }) {
-  const { data, isPending } = useTopProduits(periode)
+  const { data, isPending, isError, refetch } = useTopProduits(periode)
+
+  // Un echec de chargement ne doit pas se lire comme une absence de donnees.
+  if (isError) return <EtatErreur onReessayer={() => refetch()} />
 
   const colonnes: Colonne<TopProduit>[] = [
     {
@@ -336,7 +343,10 @@ function OngletValeurStock({
 }: {
   onExporter: (chemin: string, params?: Record<string, string>) => void
 }) {
-  const { data, isPending } = useValeurStock()
+  const { data, isPending, isError, refetch } = useValeurStock()
+
+  // Un echec de chargement ne doit pas se lire comme une absence de donnees.
+  if (isError) return <EtatErreur onReessayer={() => refetch()} />
 
   return (
     <>
@@ -424,7 +434,10 @@ function OngletPeremptions({
 }: {
   onExporter: (chemin: string, params?: Record<string, string>) => void
 }) {
-  const { data, isPending } = usePeremptions()
+  const { data, isPending, isError, refetch } = usePeremptions()
+
+  // Un echec de chargement ne doit pas se lire comme une absence de donnees.
+  if (isError) return <EtatErreur onReessayer={() => refetch()} />
 
   const colonnes: Colonne<LotSurveille>[] = [
     {

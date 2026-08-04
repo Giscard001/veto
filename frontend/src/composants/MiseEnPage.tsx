@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router'
 
 import { TRANSITION_RAPIDE, variantesPage } from '@/lib/motion'
 
+import { BanniereServeur } from './BanniereServeur'
 import { BarreLaterale } from './BarreLaterale'
 
 /** Coquille de l'application : navigation fixe, contenu animé. */
@@ -71,6 +72,8 @@ export function MiseEnPage() {
       </AnimatePresence>
 
       <main id="contenu" className="min-w-0 flex-1 overflow-x-hidden">
+        <BanniereServeur />
+
         <div className="border-bordure bg-surface-elevee sticky top-0 z-30 flex items-center gap-3 border-b px-4 py-3 lg:hidden">
           <button
             type="button"

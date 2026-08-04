@@ -14,6 +14,12 @@ import axios from 'axios'
 export const api = axios.create({
   baseURL: '/api/v1',
   headers: { 'Content-Type': 'application/json' },
+  // Une requête sans délai maximal peut rester suspendue indéfiniment quand le
+  // serveur s'arrête en gardant la connexion ouverte : l'écran reste alors sur
+  // son état de chargement, sans jamais dire que ça a échoué. Observé serveur
+  // éteint. 15 s laisse une marge confortable — un appel normal tourne autour
+  // de 400 ms, et la génération d'un reçu autour de 2,5 s.
+  timeout: 15_000,
 })
 
 /** Extrait un message lisible d'une erreur DRF, quel que soit son format. */
