@@ -12,6 +12,12 @@
       "runtimeExecutable": "backend/.venv/Scripts/python.exe",
       "runtimeArgs": ["backend/manage.py", "runserver", "8000"],
       "port": 8000
+    },
+    {
+      "name": "bourses",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/gisca/OneDrive/Desktop/bourses-etudes/server.mjs", "4173"],
+      "port": 4173
     }
   ]
 }

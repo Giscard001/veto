@@ -2,21 +2,24 @@ import { createContext, use } from 'react'
 
 import type { Utilisateur } from '@/types'
 
-export interface ValeurAuth {
-  utilisateur: Utilisateur | null
-  /** `true` tant qu'on n'a pas déterminé si une session existe déjà. */
+/**
+ * Identité de l'opérateur.
+ *
+ * Ce n'est pas de l'authentification : personne ne se connecte. L'application
+ * lit simplement le nom rattaché aux écritures, pour l'afficher sur le tableau
+ * de bord et le reporter sur les reçus.
+ */
+export interface ValeurOperateur {
+  operateur: Utilisateur | null
   chargement: boolean
-  connecter: (email: string, motDePasse: string) => Promise<void>
-  deconnecter: () => void
-  estAdmin: boolean
 }
 
-export const ContexteAuth = createContext<ValeurAuth | null>(null)
+export const ContexteOperateur = createContext<ValeurOperateur | null>(null)
 
-export function useAuth(): ValeurAuth {
-  const valeur = use(ContexteAuth)
+export function useOperateur(): ValeurOperateur {
+  const valeur = use(ContexteOperateur)
   if (!valeur) {
-    throw new Error('useAuth doit être utilisé dans un <FournisseurAuth>.')
+    throw new Error('useOperateur doit être utilisé dans un <FournisseurOperateur>.')
   }
   return valeur
 }

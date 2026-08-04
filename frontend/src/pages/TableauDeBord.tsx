@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router'
 
 import { useTableauDeBord } from '@/api/requetes'
-import { useAuth } from '@/auth/contexte'
+import { useOperateur } from '@/auth/contexte'
 import { Carte } from '@/composants/Carte'
 import { EnTetePage } from '@/composants/EnTetePage'
 import { montant, nombre } from '@/lib/format'
@@ -11,7 +11,7 @@ import { variantesElement, variantesListe } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 export default function TableauDeBord() {
-  const { utilisateur, estAdmin } = useAuth()
+  const { operateur } = useOperateur()
   const { data, isPending } = useTableauDeBord()
 
   const tuiles = [
@@ -40,12 +40,8 @@ export default function TableauDeBord() {
   return (
     <>
       <EnTetePage
-        titre={`Bonjour ${utilisateur?.nom.split(' ')[0] ?? ''}`}
-        sousTitre={
-          data?.portee === 'PERSONNELLE'
-            ? 'Vos ventes. Les chiffres du commerce sont réservés à un administrateur.'
-            : "Activité du commerce en un coup d'œil."
-        }
+        titre={`Bonjour ${operateur?.nom?.split(' ')[0] ?? ''}`}
+        sousTitre="Activité du commerce en un coup d'œil."
       />
 
       <motion.div
@@ -74,54 +70,52 @@ export default function TableauDeBord() {
         ))}
       </motion.div>
 
-      {estAdmin && (
-        <section className="mt-8">
-          <h2 className="font-display text-encre mb-3 text-lg font-semibold">Alertes</h2>
+      <section className="mt-8">
+        <h2 className="font-display text-encre mb-3 text-lg font-semibold">Alertes</h2>
 
-          {alertes &&
-          alertes.stock_bas + alertes.lots_perimes + alertes.lots_proches_peremption ===
-            0 ? (
-            <Carte>
-              <p className="text-sm font-medium">Rien à signaler.</p>
-              <p className="text-texte-doux mt-1 text-sm">
-                Aucun produit sous son seuil, aucun lot périmé ni proche de la péremption.
-              </p>
-            </Carte>
-          ) : (
-            <motion.div
-              variants={variantesListe}
-              initial="initial"
-              animate="animate"
-              className="grid gap-4 sm:grid-cols-3"
-            >
-              <TuileAlerte
-                vers="/stock"
-                libelle="Produits en stock bas"
-                valeur={alertes?.stock_bas}
-                Icone={TrendingDown}
-                ton="danger"
-                chargement={isPending}
-              />
-              <TuileAlerte
-                vers="/stock"
-                libelle="Lots périmés"
-                valeur={alertes?.lots_perimes}
-                Icone={PackageX}
-                ton="danger"
-                chargement={isPending}
-              />
-              <TuileAlerte
-                vers="/stock"
-                libelle={`À écouler sous ${alertes?.seuil_peremption_jours ?? 60} jours`}
-                valeur={alertes?.lots_proches_peremption}
-                Icone={AlertTriangle}
-                ton="attention"
-                chargement={isPending}
-              />
-            </motion.div>
-          )}
-        </section>
-      )}
+        {alertes &&
+        alertes.stock_bas + alertes.lots_perimes + alertes.lots_proches_peremption ===
+          0 ? (
+          <Carte>
+            <p className="text-sm font-medium">Rien à signaler.</p>
+            <p className="text-texte-doux mt-1 text-sm">
+              Aucun produit sous son seuil, aucun lot périmé ni proche de la péremption.
+            </p>
+          </Carte>
+        ) : (
+          <motion.div
+            variants={variantesListe}
+            initial="initial"
+            animate="animate"
+            className="grid gap-4 sm:grid-cols-3"
+          >
+            <TuileAlerte
+              vers="/stock"
+              libelle="Produits en stock bas"
+              valeur={alertes?.stock_bas}
+              Icone={TrendingDown}
+              ton="danger"
+              chargement={isPending}
+            />
+            <TuileAlerte
+              vers="/stock"
+              libelle="Lots périmés"
+              valeur={alertes?.lots_perimes}
+              Icone={PackageX}
+              ton="danger"
+              chargement={isPending}
+            />
+            <TuileAlerte
+              vers="/stock"
+              libelle={`À écouler sous ${alertes?.seuil_peremption_jours ?? 60} jours`}
+              valeur={alertes?.lots_proches_peremption}
+              Icone={AlertTriangle}
+              ton="attention"
+              chargement={isPending}
+            />
+          </motion.div>
+        )}
+      </section>
     </>
   )
 }

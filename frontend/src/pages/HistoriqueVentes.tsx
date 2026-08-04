@@ -2,7 +2,6 @@ import { FileText, Printer } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { ouvrirRecu, useAnnulerVente, useVente, useVentes } from '@/api/requetes'
-import { useAuth } from '@/auth/contexte'
 import { Badge } from '@/composants/Badge'
 import { Bouton } from '@/composants/Bouton'
 import { ZoneTexte } from '@/composants/Champ'
@@ -15,7 +14,6 @@ import { dateHeure, montant, nombre } from '@/lib/format'
 import type { VenteResume } from '@/types'
 
 export default function HistoriqueVentes() {
-  const { estAdmin } = useAuth()
   const [venteOuverte, setVenteOuverte] = useState<number | null>(null)
   const { data, isPending } = useVentes({ page_size: 50 })
 
@@ -59,11 +57,7 @@ export default function HistoriqueVentes() {
     <>
       <EnTetePage
         titre="Historique des ventes"
-        sousTitre={
-          estAdmin
-            ? 'Toutes les ventes du commerce.'
-            : 'Vos ventes. Seul un administrateur voit celles des autres vendeurs.'
-        }
+        sousTitre="Toutes les ventes du commerce."
       />
 
       <Tableau
@@ -83,7 +77,6 @@ export default function HistoriqueVentes() {
 }
 
 function DetailVente({ id, onFermer }: { id: number; onFermer: () => void }) {
-  const { estAdmin } = useAuth()
   const { data: vente, isPending } = useVente(id)
   const annuler = useAnnulerVente()
   const toasts = useToasts()
@@ -191,7 +184,7 @@ function DetailVente({ id, onFermer }: { id: number; onFermer: () => void }) {
                 <FileText className="size-4" aria-hidden />
                 A5
               </Bouton>
-              {estAdmin && vente.statut === 'VALIDEE' && (
+              {vente.statut === 'VALIDEE' && (
                 <Bouton
                   variante="danger"
                   className="ml-auto"

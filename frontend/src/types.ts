@@ -12,12 +12,6 @@ export interface Utilisateur {
   date_creation: string
 }
 
-export interface ReponseConnexion {
-  access: string
-  refresh: string
-  utilisateur: Utilisateur
-}
-
 /** Enveloppe de pagination de DRF (PageNumberPagination). */
 export interface Page<T> {
   count: number
@@ -253,8 +247,8 @@ export interface Alertes {
 
 export interface TableauDeBord {
   date: string
-  /** COMMERCE pour un admin, PERSONNELLE pour un vendeur : les montants n'ont
-   *  pas la même signification, l'interface doit le dire. */
+  /** Vaut toujours COMMERCE : il n'y a qu'un opérateur. Conservé pour ne pas
+   *  casser le contrat de l'API si plusieurs vendeurs revenaient un jour. */
   portee: 'COMMERCE' | 'PERSONNELLE'
   jour: Agregat
   semaine: Agregat

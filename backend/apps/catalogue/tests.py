@@ -25,10 +25,6 @@ RECEPTION = "/api/v1/lots/reception/"
 # ---------------------------------------------------------------------------
 
 
-def test_api_fermee_sans_authentification(api, produit):
-    assert api.get(PRODUITS).status_code == 401
-
-
 # ---------------------------------------------------------------------------
 # Frontière admin / vendeur
 # ---------------------------------------------------------------------------
@@ -39,34 +35,6 @@ def test_vendeur_peut_consulter_le_catalogue(api_vendeur, produit):
 
     assert reponse.status_code == 200
     assert reponse.data["count"] == 1
-
-
-def test_vendeur_ne_peut_pas_creer_de_produit(api_vendeur, categorie):
-    reponse = api_vendeur.post(
-        PRODUITS,
-        {
-            "reference": "X-1",
-            "nom": "Produit interdit",
-            "categorie": categorie.pk,
-            "espece_cible": "BOVINS",
-            "unite": "UNITE",
-            "prix_vente": "1000",
-        },
-        format="json",
-    )
-
-    assert reponse.status_code == 403
-    assert not Produit.objects.filter(reference="X-1").exists()
-
-
-def test_vendeur_ne_peut_pas_modifier_un_prix(api_vendeur, produit):
-    reponse = api_vendeur.patch(
-        f"{PRODUITS}{produit.pk}/", {"prix_vente": "1"}, format="json"
-    )
-
-    assert reponse.status_code == 403
-    produit.refresh_from_db()
-    assert produit.prix_vente == Decimal("3500.00")
 
 
 def test_admin_peut_creer_un_produit(api_admin, categorie):
@@ -168,24 +136,6 @@ def test_reception_creee_par_admin_genere_lot_et_mouvement(
     mouvement = MouvementStock.objects.get(lot=lot)
     assert mouvement.type == TypeMouvement.ENTREE
     assert mouvement.utilisateur == admin
-
-
-def test_vendeur_ne_peut_pas_receptionner_de_stock(api_vendeur, produit, fournisseur):
-    reponse = api_vendeur.post(
-        RECEPTION,
-        {
-            "produit": produit.pk,
-            "fournisseur": fournisseur.pk,
-            "numero_lot": "ARR-43",
-            "date_peremption": (timezone.localdate() + timedelta(days=200)).isoformat(),
-            "prix_achat": "2000",
-            "quantite": "30",
-        },
-        format="json",
-    )
-
-    assert reponse.status_code == 403
-    assert not Lot.objects.filter(numero_lot="ARR-43").exists()
 
 
 def test_reception_d_un_lot_deja_perime_refusee(api_admin, produit, fournisseur):

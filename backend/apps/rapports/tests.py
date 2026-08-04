@@ -185,42 +185,6 @@ def test_comptage_des_alertes(produit, creer_lot):
 
 
 # ---------------------------------------------------------------------------
-# Cloisonnement par rôle
-# ---------------------------------------------------------------------------
-
-
-def test_vendeur_voit_ses_seuls_chiffres_sur_le_tableau_de_bord(
-    api_vendeur, api_admin, produit, creer_lot, vendeur, admin
-):
-    creer_lot(quantite=20)
-    services_ventes.creer_vente(
-        articles=[{"produit": produit, "quantite": 1}], utilisateur=vendeur
-    )
-    services_ventes.creer_vente(
-        articles=[{"produit": produit, "quantite": 3}], utilisateur=admin
-    )
-
-    vu_par_vendeur = api_vendeur.get(TABLEAU)
-    vu_par_admin = api_admin.get(TABLEAU)
-
-    assert vu_par_vendeur.data["portee"] == "PERSONNELLE"
-    assert Decimal(vu_par_vendeur.data["jour"]["total"]) == Decimal("3500.00")
-    assert vu_par_admin.data["portee"] == "COMMERCE"
-    assert Decimal(vu_par_admin.data["jour"]["total"]) == Decimal("14000.00")
-
-
-@pytest.mark.parametrize("url", [TOP, VALEUR, PEREMPTIONS, VENTES])
-def test_rapports_globaux_refuses_au_vendeur(api_vendeur, url):
-    """Le plan interdit au vendeur les rapports financiers d'ensemble."""
-    assert api_vendeur.get(url).status_code == 403
-
-
-@pytest.mark.parametrize("url", [TABLEAU, TOP, VALEUR, PEREMPTIONS, VENTES])
-def test_rapports_refuses_sans_authentification(api, url):
-    assert api.get(url).status_code == 401
-
-
-# ---------------------------------------------------------------------------
 # API et exports
 # ---------------------------------------------------------------------------
 

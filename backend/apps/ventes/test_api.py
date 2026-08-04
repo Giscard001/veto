@@ -70,35 +70,9 @@ def test_vente_sans_article_refusee(api_vendeur):
     assert reponse.status_code == 400
 
 
-def test_encaissement_refuse_sans_authentification(api, produit):
-    reponse = api.post(
-        VENTES, {"articles": [{"produit": produit.pk, "quantite": "1"}]}, format="json"
-    )
-
-    assert reponse.status_code == 401
-
-
 # ---------------------------------------------------------------------------
 # Historique et cloisonnement par rôle
 # ---------------------------------------------------------------------------
-
-
-def test_vendeur_ne_voit_que_ses_propres_ventes(
-    api_vendeur, api_admin, produit, creer_lot
-):
-    creer_lot(quantite=20)
-    api_admin.post(
-        VENTES, {"articles": [{"produit": produit.pk, "quantite": "1"}]}, format="json"
-    )
-    api_vendeur.post(
-        VENTES, {"articles": [{"produit": produit.pk, "quantite": "2"}]}, format="json"
-    )
-
-    vu_par_vendeur = api_vendeur.get(VENTES)
-    vu_par_admin = api_admin.get(VENTES)
-
-    assert vu_par_vendeur.data["count"] == 1
-    assert vu_par_admin.data["count"] == 2
 
 
 def test_vente_non_modifiable(api_admin, produit, creer_lot):
@@ -133,18 +107,6 @@ def test_admin_peut_annuler_et_le_stock_revient(api_admin, produit, creer_lot):
     assert reponse.data["statut"] == StatutVente.ANNULEE
     lot.refresh_from_db()
     assert lot.quantite_restante == Decimal("10")
-
-
-def test_vendeur_ne_peut_pas_annuler(api_vendeur, api_admin, produit, creer_lot):
-    creer_lot(quantite=10)
-    creation = api_vendeur.post(
-        VENTES, {"articles": [{"produit": produit.pk, "quantite": "1"}]}, format="json"
-    )
-
-    reponse = api_vendeur.post(f"{VENTES}{creation.data['id']}/annuler/", {})
-
-    assert reponse.status_code == 403
-    assert Vente.objects.get().statut == StatutVente.VALIDEE
 
 
 def test_double_annulation_refusee_par_l_api(api_admin, produit, creer_lot):

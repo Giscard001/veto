@@ -5,11 +5,6 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
-from apps.authentification.permissions import (
-    EstAdministrateur,
-    EstAdministrateurOuLectureSeule,
-)
-
 from . import services
 from .models import Fournisseur, Lot, MouvementStock
 from .serializers import (
@@ -23,7 +18,6 @@ from .serializers import (
 
 class FournisseurViewSet(viewsets.ModelViewSet):
     serializer_class = FournisseurSerializer
-    permission_classes = [EstAdministrateurOuLectureSeule]
     filterset_fields = ["actif"]
     search_fields = ["nom", "contact"]
     ordering_fields = ["nom"]
@@ -64,7 +58,6 @@ class LotViewSet(
     """
 
     serializer_class = LotSerializer
-    permission_classes = [EstAdministrateurOuLectureSeule]
     filterset_fields = ["produit", "fournisseur"]
     search_fields = ["numero_lot", "produit__nom", "produit__reference"]
     ordering_fields = ["date_peremption", "date_reception", "quantite_restante"]
@@ -76,7 +69,6 @@ class LotViewSet(
         detail=False,
         methods=["post"],
         url_path="reception",
-        permission_classes=[EstAdministrateur],
     )
     def reception(self, request):
         """Enregistre un approvisionnement et crée le mouvement d'entrée."""
@@ -88,7 +80,7 @@ class LotViewSet(
         )
         return Response(LotSerializer(lot).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["post"], permission_classes=[EstAdministrateur])
+    @action(detail=True, methods=["post"])
     def sortie(self, request, pk=None):
         """Sortie manuelle justifiée depuis ce lot."""
         serializer = SortieStockSerializer(data=request.data)
@@ -153,7 +145,6 @@ class MouvementStockViewSet(
     """
 
     serializer_class = MouvementStockSerializer
-    permission_classes = [EstAdministrateurOuLectureSeule]
     filterset_fields = ["lot", "type", "motif", "utilisateur"]
     search_fields = ["lot__numero_lot", "lot__produit__nom", "commentaire"]
     ordering_fields = ["date", "quantite"]

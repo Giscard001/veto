@@ -1,9 +1,16 @@
-"""Fixtures partagées par les tests."""
+"""Fixtures partagées par les tests.
+
+L'application n'a plus d'authentification : un seul opérateur, attaché à chaque
+requête par le middleware. Les fixtures `api`, `api_admin` et `api_vendeur`
+restent distinctes par commodité de lecture des tests, mais désignent le même
+client sans jeton — le serveur ne distingue plus les appelants.
+"""
 
 from datetime import timedelta
 
 import pytest
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.authentification.models import Role, Utilisateur
 from apps.catalogue.models import Categorie, EspeceCible, Produit, UniteVente
@@ -11,49 +18,38 @@ from apps.stock.models import Fournisseur, Lot
 
 
 @pytest.fixture
-def admin(db):
-    return Utilisateur.objects.create_user(
-        email="admin@veto.test",
-        password="MotDePasseSolide1",
-        nom="Admin",
-        role=Role.ADMIN,
-    )
+def operateur(db):
+    """Le compte auquel toutes les écritures sont rattachées."""
+    from apps.authentification.operateur import obtenir_operateur
+
+    return obtenir_operateur()
+
+
+# Les tests écrits avant le retrait de l'authentification parlent d'« admin » et
+# de « vendeur ». Les deux désignent désormais le même opérateur.
+@pytest.fixture
+def admin(operateur):
+    return operateur
 
 
 @pytest.fixture
-def vendeur(db):
-    return Utilisateur.objects.create_user(
-        email="vendeur@veto.test",
-        password="MotDePasseSolide1",
-        nom="Vendeur",
-        role=Role.VENDEUR,
-    )
+def vendeur(operateur):
+    return operateur
 
 
 @pytest.fixture
-def api():
-    """Client HTTP non authentifié."""
-    from rest_framework.test import APIClient
-
+def api(db):
     return APIClient()
 
 
 @pytest.fixture
-def api_admin(admin):
-    from rest_framework.test import APIClient
-
-    client = APIClient()
-    client.force_authenticate(user=admin)
-    return client
+def api_admin(db, operateur):
+    return APIClient()
 
 
 @pytest.fixture
-def api_vendeur(vendeur):
-    from rest_framework.test import APIClient
-
-    client = APIClient()
-    client.force_authenticate(user=vendeur)
-    return client
+def api_vendeur(db, operateur):
+    return APIClient()
 
 
 @pytest.fixture
@@ -101,3 +97,14 @@ def creer_lot(db, produit, fournisseur):
         )
 
     return _creer
+
+
+@pytest.fixture
+def second_utilisateur(db):
+    """Second compte, pour les tests qui vérifient un rattachement distinct."""
+    return Utilisateur.objects.create_user(
+        email="autre@veto.test",
+        password="MotDePasseSolide1",
+        nom="Autre",
+        role=Role.VENDEUR,
+    )

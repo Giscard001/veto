@@ -2,7 +2,6 @@ import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { useEnregistrerFournisseur, useFournisseurs, useLots } from '@/api/requetes'
-import { useAuth } from '@/auth/contexte'
 import { Badge } from '@/composants/Badge'
 import { Bouton } from '@/composants/Bouton'
 import { Champ, ZoneTexte } from '@/composants/Champ'
@@ -16,7 +15,6 @@ import { date as formaterDate, montant, nombre } from '@/lib/format'
 import type { Fournisseur, Lot } from '@/types'
 
 export default function Fournisseurs() {
-  const { estAdmin } = useAuth()
   const { data, isPending } = useFournisseurs()
   const [formulaire, setFormulaire] = useState<{
     ouvert: boolean
@@ -46,26 +44,24 @@ export default function Fournisseurs() {
       entete: 'État',
       rendu: (f) => (f.actif ? null : <Badge>Désactivé</Badge>),
     },
-    ...(estAdmin
-      ? [
-          {
-            cle: 'actions',
-            entete: '',
-            rendu: (f: Fournisseur) => (
-              <Bouton
-                variante="discret"
-                taille="sm"
-                onClick={(evenement) => {
-                  evenement.stopPropagation()
-                  setFormulaire({ ouvert: true, fournisseur: f })
-                }}
-              >
-                Modifier
-              </Bouton>
-            ),
-          },
-        ]
-      : []),
+    ...[
+      {
+        cle: 'actions',
+        entete: '',
+        rendu: (f: Fournisseur) => (
+          <Bouton
+            variante="discret"
+            taille="sm"
+            onClick={(evenement) => {
+              evenement.stopPropagation()
+              setFormulaire({ ouvert: true, fournisseur: f })
+            }}
+          >
+            Modifier
+          </Bouton>
+        ),
+      },
+    ],
   ]
 
   return (
@@ -74,12 +70,10 @@ export default function Fournisseurs() {
         titre="Fournisseurs"
         sousTitre="Provenance des lots reçus, utile en cas de rappel produit."
         actions={
-          estAdmin && (
-            <Bouton onClick={() => setFormulaire({ ouvert: true })}>
-              <Plus className="size-4" aria-hidden />
-              Fournisseur
-            </Bouton>
-          )
+          <Bouton onClick={() => setFormulaire({ ouvert: true })}>
+            <Plus className="size-4" aria-hidden />
+            Fournisseur
+          </Bouton>
         }
       />
 

@@ -1,7 +1,6 @@
 from django.db.models import Count, Max, Q, Sum
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.ventes.models import StatutVente, Vente
@@ -21,7 +20,6 @@ class ClientViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = ClientSerializer
-    permission_classes = [IsAuthenticated]
     filterset_fields = ["type", "actif"]
     search_fields = ["nom", "telephone"]
     ordering_fields = ["nom", "date_creation"]

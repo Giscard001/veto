@@ -1,9 +1,8 @@
 """API des rapports.
 
-Cloisonnement (section 8 du plan) : un vendeur n'accède pas aux chiffres
-financiers globaux. Le tableau de bord lui répond donc avec ses seules ventes,
-tandis que les rapports d'ensemble — valeur du stock, top produits, ventes de
-la période — sont réservés à l'administrateur.
+L'application n'a plus d'authentification et n'a qu'un opérateur : le
+cloisonnement par rôle que prévoyait la section 8 du plan n'a plus d'objet. Tous
+les rapports portent sur l'ensemble du commerce.
 """
 
 import csv
@@ -11,13 +10,9 @@ from datetime import timedelta
 
 from django.http import HttpResponse
 from django.utils import timezone
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
-from apps.authentification.models import Role
-from apps.authentification.permissions import EstAdministrateur
 
 from . import services
 from .serializers import (
@@ -65,17 +60,19 @@ def _reponse_csv(nom_fichier, entetes, lignes):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
 def tableau_de_bord(request):
-    """Indicateurs d'accueil. Un vendeur ne voit que ses propres ventes."""
-    utilisateur = None if request.user.role == Role.ADMIN else request.user
-    donnees = services.tableau_de_bord(utilisateur=utilisateur)
-    donnees["portee"] = "COMMERCE" if utilisateur is None else "PERSONNELLE"
+    """Indicateurs d'accueil, sur l'ensemble du commerce.
+
+    Il n'y a plus qu'un opérateur : la distinction entre chiffres personnels et
+    chiffres du commerce n'a plus de sens. Le champ `portee` est conservé pour
+    ne pas casser l'interface, et vaut toujours COMMERCE.
+    """
+    donnees = services.tableau_de_bord()
+    donnees["portee"] = "COMMERCE"
     return Response(TableauDeBordSerializer(donnees).data)
 
 
 @api_view(["GET"])
-@permission_classes([EstAdministrateur])
 def top_produits(request):
     debut, fin, debut_dt, fin_dt = _periode(request)
     try:
@@ -111,7 +108,6 @@ def top_produits(request):
 
 
 @api_view(["GET"])
-@permission_classes([EstAdministrateur])
 def valeur_stock(request):
     donnees = services.valeur_stock()
 
@@ -139,7 +135,6 @@ def valeur_stock(request):
 
 
 @api_view(["GET"])
-@permission_classes([EstAdministrateur])
 def lots_a_surveiller(request):
     jours = request.query_params.get("jours")
     try:
@@ -191,7 +186,6 @@ def lots_a_surveiller(request):
 
 
 @api_view(["GET"])
-@permission_classes([EstAdministrateur])
 def ventes_periode(request):
     debut, fin, debut_dt, fin_dt = _periode(request)
     ventes = services.ventes_periode(debut_dt, fin_dt)

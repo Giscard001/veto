@@ -3,11 +3,8 @@ from django.http import FileResponse
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.authentification.models import Role
-from apps.authentification.permissions import EstAdministrateur
 from apps.stock.services import StockInsuffisant
 
 from . import recus as service_recus
@@ -31,18 +28,14 @@ class VenteViewSet(
     Corriger une erreur passe par l'annulation, qui laisse une trace.
     """
 
-    permission_classes = [IsAuthenticated]
     filterset_fields = ["statut", "utilisateur", "methode_paiement"]
     search_fields = ["numero"]
     ordering_fields = ["date", "total", "numero"]
 
     def get_queryset(self):
+        # Plus de cloisonnement par rôle : un seul opérateur utilise
+        # l'application, toutes les ventes sont les siennes.
         queryset = Vente.objects.select_related("utilisateur", "annulee_par", "client")
-
-        # Le plan (section 8) réserve la vue d'ensemble à l'administrateur ;
-        # un vendeur ne consulte que ses propres ventes.
-        if self.request.user.role != Role.ADMIN:
-            queryset = queryset.filter(utilisateur=self.request.user)
 
         if self.action == "retrieve":
             return queryset.prefetch_related("lignes__lot", "lignes__produit")
@@ -82,7 +75,7 @@ class VenteViewSet(
 
         return Response(VenteSerializer(vente).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["post"], permission_classes=[EstAdministrateur])
+    @action(detail=True, methods=["post"])
     def annuler(self, request, pk=None):
         """Annule la vente et réintègre le stock dans ses lots d'origine."""
         serializer = AnnulationVenteSerializer(data=request.data)

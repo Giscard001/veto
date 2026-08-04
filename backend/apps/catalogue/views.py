@@ -4,7 +4,6 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.authentification.journal import ActionJournal, journaliser
-from apps.authentification.permissions import EstAdministrateurOuLectureSeule
 
 from .models import Categorie, Produit
 from .serializers import CategorieSerializer, ProduitSerializer
@@ -14,7 +13,6 @@ class CategorieViewSet(viewsets.ModelViewSet):
     """Catégories de produits. Lecture pour tous, écriture réservée à l'admin."""
 
     serializer_class = CategorieSerializer
-    permission_classes = [EstAdministrateurOuLectureSeule]
     search_fields = ["nom"]
     ordering_fields = ["nom"]
 
@@ -30,7 +28,6 @@ class ProduitViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = ProduitSerializer
-    permission_classes = [EstAdministrateurOuLectureSeule]
     filterset_fields = ["categorie", "espece_cible", "actif"]
     search_fields = ["nom", "reference", "description"]
     ordering_fields = ["nom", "prix_vente", "stock"]

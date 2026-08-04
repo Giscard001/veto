@@ -149,14 +149,6 @@ def test_un_echec_de_journalisation_ne_casse_pas_l_action(produit, creer_lot, ad
 # ---------------------------------------------------------------------------
 
 
-def test_journal_refuse_au_vendeur(api_vendeur):
-    assert api_vendeur.get(JOURNAL).status_code == 403
-
-
-def test_journal_refuse_sans_authentification(api):
-    assert api.get(JOURNAL).status_code == 401
-
-
 def test_journal_non_modifiable(api_admin, produit, creer_lot, admin):
     lot = creer_lot(quantite=10)
     services_stock.sortir_du_lot(

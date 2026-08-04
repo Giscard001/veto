@@ -69,6 +69,21 @@ inventée sur un document remis à un client.
 - **Django possède le schéma.** Les migrations Django sont la seule voie de modification de la base ; ne jamais altérer le schéma directement depuis le dashboard ou le MCP Supabase, sous peine de divergence avec l'état des migrations.
 - **Aucun secret dans le dépôt.** Tout passe par des variables d'environnement.
 
+## Accès à l'application
+
+**L'application n'a pas d'authentification.** Elle est utilisée par une seule
+personne, sur le poste du commerce : il n'y a ni page de connexion, ni comptes,
+ni rôles. Un compte « opérateur » unique subsiste en base, auquel les ventes,
+les mouvements de stock et le journal d'activité sont rattachés — ces liens sont
+obligatoires et rendent l'historique cohérent.
+
+Conséquence à traiter au déploiement : **quiconque atteint l'adresse de
+l'application accède à tout** — prix d'achat, marges, historique des ventes,
+fiches clients. L'accès réseau doit être restreint à la machine ou au réseau
+local du commerce. Ne pas exposer l'API sur Internet en l'état.
+
+L'admin Django (`/admin/`) conserve, lui, son authentification propre.
+
 ## Accès à la base Supabase
 
 Supabase expose par défaut le schéma `public` à son API REST (PostgREST) via les

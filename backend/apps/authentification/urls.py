@@ -1,28 +1,19 @@
+"""Routes du module utilisateurs.
+
+Il ne reste que le journal d'activité : l'application n'ayant plus
+d'authentification, les endpoints de connexion, de rafraîchissement de jeton et
+de gestion des comptes n'ont plus d'objet.
+"""
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 
-from .views import (
-    ChangementMotDePasseView,
-    ConnexionView,
-    JournalActiviteViewSet,
-    MoiView,
-    UtilisateurViewSet,
-)
+from .views import JournalActiviteViewSet, OperateurView
 
 routeur = DefaultRouter()
-routeur.register("utilisateurs", UtilisateurViewSet, basename="utilisateur")
 routeur.register("journal", JournalActiviteViewSet, basename="journal")
 
 urlpatterns = [
-    path("auth/connexion/", ConnexionView.as_view(), name="connexion"),
-    path("auth/rafraichir/", TokenRefreshView.as_view(), name="rafraichir-jeton"),
-    path("auth/verifier/", TokenVerifyView.as_view(), name="verifier-jeton"),
-    path("auth/moi/", MoiView.as_view(), name="moi"),
-    path(
-        "auth/mot-de-passe/",
-        ChangementMotDePasseView.as_view(),
-        name="changer-mot-de-passe",
-    ),
+    path("operateur/", OperateurView.as_view(), name="operateur"),
     path("", include(routeur.urls)),
 ]

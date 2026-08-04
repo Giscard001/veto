@@ -8,7 +8,6 @@ import {
   useProduits,
   useProduitsStockBas,
 } from '@/api/requetes'
-import { useAuth } from '@/auth/contexte'
 import { Badge } from '@/composants/Badge'
 import { Bouton } from '@/composants/Bouton'
 import { Carte } from '@/composants/Carte'
@@ -27,7 +26,6 @@ import type { Lot, Produit } from '@/types'
 type Onglet = 'catalogue' | 'alertes'
 
 export default function Stock() {
-  const { estAdmin } = useAuth()
   const [onglet, setOnglet] = useState<Onglet>('catalogue')
   const [recherche, setRecherche] = useState('')
   const [produitOuvert, setProduitOuvert] = useState<Produit | null>(null)
@@ -103,22 +101,20 @@ export default function Stock() {
         titre="Stock"
         sousTitre="Le stock affiché est calculé à partir des lots en réserve."
         actions={
-          estAdmin && (
-            <>
-              <Bouton variante="discret" onClick={() => setGestionCategories(true)}>
-                <FolderTree className="size-4" aria-hidden />
-                Catégories
-              </Bouton>
-              <Bouton variante="secondaire" onClick={() => setFormulaireProduit(true)}>
-                <Plus className="size-4" aria-hidden />
-                Produit
-              </Bouton>
-              <Bouton onClick={() => setFormulaireReception(true)}>
-                <PackagePlus className="size-4" aria-hidden />
-                Réceptionner
-              </Bouton>
-            </>
-          )
+          <>
+            <Bouton variante="discret" onClick={() => setGestionCategories(true)}>
+              <FolderTree className="size-4" aria-hidden />
+              Catégories
+            </Bouton>
+            <Bouton variante="secondaire" onClick={() => setFormulaireProduit(true)}>
+              <Plus className="size-4" aria-hidden />
+              Produit
+            </Bouton>
+            <Bouton onClick={() => setFormulaireReception(true)}>
+              <PackagePlus className="size-4" aria-hidden />
+              Réceptionner
+            </Bouton>
+          </>
         }
       />
 
@@ -181,7 +177,7 @@ export default function Stock() {
       {produitOuvert && (
         <DetailProduit
           produit={produitOuvert}
-          peutModifier={estAdmin}
+          peutModifier
           onFermer={() => setProduitOuvert(null)}
         />
       )}

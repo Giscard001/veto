@@ -29,11 +29,9 @@ import type {
   Produit,
   RapportVentes,
   ReceptionLot,
-  Role,
   SortieStock,
   TableauDeBord,
   TopProduit,
-  Utilisateur,
   ValeurStock,
   Vente,
   VenteResume,
@@ -63,7 +61,6 @@ export const cles = {
   rapportVentes: (periode: Record<string, unknown>) =>
     ['rapports', 'ventes', periode] as const,
   journal: (filtres?: Record<string, unknown>) => ['journal', filtres ?? {}] as const,
-  utilisateurs: ['utilisateurs'] as const,
 }
 
 /** Tout ce que touche une opération de stock, à réinvalider ensemble. */
@@ -360,64 +357,6 @@ export function useDesactiverClient() {
   return useMutation({
     mutationFn: (id: number) => api.delete(`/clients/${id}/`),
     onSuccess: () => client.invalidateQueries({ queryKey: ['clients'] }),
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Comptes utilisateurs
-// ---------------------------------------------------------------------------
-//
-// Les comptes sont créés par un administrateur, jamais par inscription
-// publique : l'application donne accès aux prix d'achat, aux marges et aux
-// fiches clients, et n'a aucune raison d'être ouverte à qui trouve son adresse.
-
-export function useUtilisateurs() {
-  return useQuery({
-    queryKey: cles.utilisateurs,
-    queryFn: () => lister<Utilisateur>('/utilisateurs/', { page_size: 100 }),
-  })
-}
-
-export function useCreerUtilisateur() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (donnees: {
-      nom: string
-      email: string
-      role: Role
-      mot_de_passe: string
-    }) => {
-      const { data } = await api.post<Utilisateur>('/utilisateurs/', donnees)
-      return data
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: cles.utilisateurs }),
-  })
-}
-
-export function useModifierUtilisateur() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, ...donnees }: { id: number; role?: Role; nom?: string }) => {
-      const { data } = await api.patch<Utilisateur>(`/utilisateurs/${id}/`, donnees)
-      return data
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: cles.utilisateurs }),
-  })
-}
-
-export function useDesactiverUtilisateur() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: number) => api.delete(`/utilisateurs/${id}/`),
-    onSuccess: () => client.invalidateQueries({ queryKey: cles.utilisateurs }),
-  })
-}
-
-export function useReactiverUtilisateur() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: number) => api.post(`/utilisateurs/${id}/reactiver/`),
-    onSuccess: () => client.invalidateQueries({ queryKey: cles.utilisateurs }),
   })
 }
 

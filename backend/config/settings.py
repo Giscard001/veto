@@ -160,11 +160,20 @@ AUTH_PASSWORD_VALIDATORS = [
 # --------------------------------------------------------------------------
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
-    # Tout est fermé par défaut ; chaque vue ouvre explicitement ce qu'il faut.
-    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    # Plus d'authentification : l'application est utilisée par une seule
+    # personne, sur le poste du commerce.
+    #
+    # Sans authentificateur, DRF fournit `request.user` depuis
+    # `UNAUTHENTICATED_USER`. On l'aiguille sur l'opérateur unique : les vues et
+    # les services continuent de lire `request.user` comme avant, et les ventes,
+    # mouvements et entrées de journal gardent leur auteur.
+    #
+    # Conséquence à garder en tête au déploiement : quiconque atteint l'adresse
+    # de l'API accède à tout — prix d'achat, marges, ventes, fiches clients.
+    # L'accès réseau doit donc être restreint à la machine ou au réseau local.
+    "DEFAULT_AUTHENTICATION_CLASSES": (),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.AllowAny",),
+    "UNAUTHENTICATED_USER": "apps.authentification.operateur.obtenir_operateur",
     "DEFAULT_FILTER_BACKENDS": (
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",

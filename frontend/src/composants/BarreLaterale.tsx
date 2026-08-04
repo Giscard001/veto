@@ -2,25 +2,22 @@ import {
   BarChart3,
   Boxes,
   LayoutDashboard,
-  LogOut,
   ReceiptText,
   ScrollText,
   ShoppingCart,
   Truck,
-  UserCog,
   Users,
 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { NavLink } from 'react-router'
 
-import { useAuth } from '@/auth/contexte'
+import { useOperateur } from '@/auth/contexte'
 import { cn } from '@/lib/utils'
 
 interface Entree {
   vers: string
   libelle: string
   Icone: typeof LayoutDashboard
-  adminSeulement?: boolean
 }
 
 const ENTREES: Entree[] = [
@@ -30,19 +27,12 @@ const ENTREES: Entree[] = [
   { vers: '/stock', libelle: 'Stock', Icone: Boxes },
   { vers: '/clients', libelle: 'Clients', Icone: Users },
   { vers: '/fournisseurs', libelle: 'Fournisseurs', Icone: Truck },
-  { vers: '/rapports', libelle: 'Rapports', Icone: BarChart3, adminSeulement: true },
-  { vers: '/journal', libelle: 'Journal', Icone: ScrollText, adminSeulement: true },
-  {
-    vers: '/utilisateurs',
-    libelle: 'Utilisateurs',
-    Icone: UserCog,
-    adminSeulement: true,
-  },
+  { vers: '/rapports', libelle: 'Rapports', Icone: BarChart3 },
+  { vers: '/journal', libelle: 'Journal', Icone: ScrollText },
 ]
 
 export function BarreLaterale({ onNaviguer }: { onNaviguer?: () => void }) {
-  const { utilisateur, estAdmin, deconnecter } = useAuth()
-  const entrees = ENTREES.filter((e) => !e.adminSeulement || estAdmin)
+  const { operateur } = useOperateur()
 
   return (
     <aside className="border-bordure bg-surface-elevee flex h-full w-64 shrink-0 flex-col border-r">
@@ -54,7 +44,7 @@ export function BarreLaterale({ onNaviguer }: { onNaviguer?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        {entrees.map(({ vers, libelle, Icone }) => (
+        {ENTREES.map(({ vers, libelle, Icone }) => (
           <NavLink
             key={vers}
             to={vers}
@@ -88,19 +78,11 @@ export function BarreLaterale({ onNaviguer }: { onNaviguer?: () => void }) {
         ))}
       </nav>
 
-      <div className="border-bordure border-t p-3">
-        <div className="px-3 py-2">
-          <p className="truncate text-sm font-medium">{utilisateur?.nom}</p>
-          <p className="text-texte-doux text-xs">{utilisateur?.role_libelle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={deconnecter}
-          className="text-texte-doux hover:bg-surface-sourde hover:text-alerte-rouge flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
-        >
-          <LogOut className="size-4.5" aria-hidden />
-          Se déconnecter
-        </button>
+      {/* Plus de déconnexion : il n'y a pas de session à quitter. Le nom reste
+          affiché parce qu'il figure sur les reçus. */}
+      <div className="border-bordure border-t px-6 py-4">
+        <p className="truncate text-sm font-medium">{operateur?.nom}</p>
+        <p className="text-texte-doux text-xs">Opérateur</p>
       </div>
     </aside>
   )
