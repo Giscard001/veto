@@ -5,10 +5,10 @@ depuis des variables d'environnement (fichier `.env`, jamais versionné).
 Voir `.env.example` pour la liste attendue.
 """
 
-from datetime import timedelta
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,8 +16,6 @@ env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     CORS_ALLOWED_ORIGINS=(list, ["http://localhost:5173"]),
-    DUREE_TOKEN_ACCES_MINUTES=(int, 60),
-    DUREE_TOKEN_REFRESH_JOURS=(int, 7),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -29,8 +27,27 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
+# Mot de passe unique donnant accès à toute l'application.
+ACCES_MOT_DE_PASSE = env("ACCES_MOT_DE_PASSE", default="")
+ACCES_DUREE_SESSION_SECONDES = env.int(
+    "ACCES_DUREE_SESSION_SECONDES", default=60 * 60 * 12
+)
+
+# Hors développement, démarrer sans mot de passe reviendrait à publier les
+# marges, l'historique des ventes et les fiches clients à qui trouve l'adresse.
+# Mieux vaut un déploiement qui échoue bruyamment qu'un site ouvert à tous.
+if not DEBUG and not ACCES_MOT_DE_PASSE:
+    raise ImproperlyConfigured(
+        "ACCES_MOT_DE_PASSE doit être défini quand DEBUG=False : sans lui, "
+        "l'application serait accessible à tout le monde."
+    )
+
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
+    # La sonde de disponibilité de l'hébergeur est émise en HTTP depuis son
+    # réseau interne. Sans exemption, elle reçoit une redirection 301 et le
+    # service est déclaré en panne alors qu'il répond correctement.
+    SECURE_REDIRECT_EXEMPT = [r"^sante/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
@@ -160,20 +177,19 @@ AUTH_PASSWORD_VALIDATORS = [
 # --------------------------------------------------------------------------
 
 REST_FRAMEWORK = {
-    # Plus d'authentification : l'application est utilisée par une seule
-    # personne, sur le poste du commerce.
+    # Un seul mot de passe protège l'application : ni comptes, ni rôles. Le
+    # jeton signé qu'il délivre est validé ici, et rattache l'opérateur unique
+    # à la requête — les vues et services continuent de lire `request.user`.
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "apps.authentification.acces.AuthentificationParJeton",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     #
-    # Sans authentificateur, DRF fournit `request.user` depuis
-    # `UNAUTHENTICATED_USER`. On l'aiguille sur l'opérateur unique : les vues et
-    # les services continuent de lire `request.user` comme avant, et les ventes,
-    # mouvements et entrées de journal gardent leur auteur.
-    #
-    # Conséquence à garder en tête au déploiement : quiconque atteint l'adresse
-    # de l'API accède à tout — prix d'achat, marges, ventes, fiches clients.
-    # L'accès réseau doit donc être restreint à la machine ou au réseau local.
-    "DEFAULT_AUTHENTICATION_CLASSES": (),
-    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.AllowAny",),
-    "UNAUTHENTICATED_USER": "apps.authentification.operateur.obtenir_operateur",
+    # `UNAUTHENTICATED_USER` reste au défaut de DRF, `AnonymousUser`. Le pointer
+    # sur l'opérateur — comme c'était le cas quand l'application n'avait aucune
+    # authentification — rendrait toute requête sans jeton « authentifiée » aux
+    # yeux de `IsAuthenticated`, et laisserait l'API grande ouverte tout en
+    # paraissant protégée.
     "DEFAULT_FILTER_BACKENDS": (
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
@@ -182,17 +198,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
     "DATETIME_FORMAT": "%Y-%m-%dT%H:%M:%S%z",
-}
-
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env("DUREE_TOKEN_ACCES_MINUTES")),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=env("DUREE_TOKEN_REFRESH_JOURS")),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": False,
-    "UPDATE_LAST_LOGIN": True,
-    "AUTH_HEADER_TYPES": ("Bearer",),
-    "USER_ID_FIELD": "id",
-    "USER_ID_CLAIM": "user_id",
 }
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")

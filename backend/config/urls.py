@@ -9,9 +9,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from .vues import sante
+
 API = "api/v1/"
 
 urlpatterns = [
+    path("sante/", sante, name="sante"),
     path("admin/", admin.site.urls),
     path(API, include("apps.authentification.urls")),
     path(API, include("apps.catalogue.urls")),

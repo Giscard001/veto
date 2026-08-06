@@ -70,12 +70,35 @@ def generer_recu(vente, format_recu=FormatRecu.TICKET):
     """Renvoie le `Recu` de cette vente et de ce format, en le créant au besoin."""
     existant = Recu.objects.filter(vente=vente, format=format_recu).first()
     if existant:
-        return existant
+        # Le fichier peut avoir disparu sans que la ligne en base ne bouge :
+        # sur un hébergement au disque éphémère (Render, Fly…), tout ce qui a
+        # été écrit s'efface à chaque redéploiement. Plutôt que de renvoyer une
+        # erreur au commerçant qui réimprime un reçu, on le refabrique.
+        #
+        # La conséquence assumée : si le gabarit ou les coordonnées du commerce
+        # ont changé entre-temps, le reçu réimprimé ne sera pas identique à
+        # celui remis au client. C'est préférable à un reçu introuvable — et
+        # l'argument disparaît dès que les fichiers vont sur un stockage objet.
+        try:
+            present = bool(existant.fichier) and existant.fichier.storage.exists(
+                existant.fichier.name
+            )
+        except NotImplementedError:
+            # Certains stockages ne savent pas dire si un fichier existe : on
+            # fait confiance à la ligne en base plutôt que de regénérer.
+            present = True
+        except ValueError:
+            present = True
+
+        if present:
+            return existant
 
     html = rendre_html(vente, format_recu)
     pdf = _html_vers_pdf(html, GABARITS[format_recu]["options_pdf"])
 
-    recu = Recu(vente=vente, format=format_recu)
+    # `existant` est réutilisé quand le fichier a disparu : la contrainte
+    # d'unicité (vente, format) interdit d'en créer un second.
+    recu = existant or Recu(vente=vente, format=format_recu)
     recu.fichier.save(
         f"{vente.numero}-{format_recu.lower()}.pdf", ContentFile(pdf), save=True
     )

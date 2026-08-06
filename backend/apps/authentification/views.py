@@ -1,9 +1,42 @@
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .acces import MotDePasseNonConfigure, creer_jeton, verifier_mot_de_passe
 from .models import JournalActivite
 from .serializers import JournalActiviteSerializer, UtilisateurSerializer
+
+
+class AccesView(APIView):
+    """POST /api/v1/acces/ — échange le mot de passe contre un jeton de session.
+
+    Seule route ouverte : c'est par elle qu'on obtient le droit d'appeler les
+    autres.
+    """
+
+    authentication_classes = ()
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        try:
+            correct = verifier_mot_de_passe(request.data.get("mot_de_passe", ""))
+        except MotDePasseNonConfigure as echec:
+            # 503 et non 401 : ce n'est pas la personne qui se trompe, c'est le
+            # serveur qui est mal configuré.
+            return Response(
+                {"detail": str(echec)}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+
+        if not correct:
+            # Message volontairement avare : distinguer les cas aiderait qui
+            # essaie de deviner.
+            return Response(
+                {"detail": "Mot de passe incorrect."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        return Response({"jeton": creer_jeton()})
 
 
 class OperateurView(APIView):

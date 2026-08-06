@@ -37,19 +37,38 @@ def vendeur(operateur):
     return operateur
 
 
+MOT_DE_PASSE_TEST = "mot-de-passe-de-test"
+
+
+@pytest.fixture
+def acces_configure(settings):
+    """Mot de passe d'accès connu, pour les clients authentifiés des tests."""
+    settings.ACCES_MOT_DE_PASSE = MOT_DE_PASSE_TEST
+    return MOT_DE_PASSE_TEST
+
+
 @pytest.fixture
 def api(db):
+    """Client sans jeton : tout doit lui être refusé."""
     return APIClient()
+
+
+def _client_authentifie():
+    from apps.authentification.acces import creer_jeton
+
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {creer_jeton()}")
+    return client
 
 
 @pytest.fixture
-def api_admin(db, operateur):
-    return APIClient()
+def api_admin(db, operateur, acces_configure):
+    return _client_authentifie()
 
 
 @pytest.fixture
-def api_vendeur(db, operateur):
-    return APIClient()
+def api_vendeur(db, operateur, acces_configure):
+    return _client_authentifie()
 
 
 @pytest.fixture

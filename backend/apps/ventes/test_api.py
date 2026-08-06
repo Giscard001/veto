@@ -197,3 +197,33 @@ def test_le_recu_n_est_genere_qu_une_fois(api_admin, produit, creer_lot):
 
     assert Recu.objects.count() == 1
     assert Recu.objects.get().fichier.name == premier.fichier.name
+
+
+@pytest.mark.slow
+def test_recu_regenere_si_le_fichier_a_disparu(api_admin, produit, creer_lot):
+    """Le disque d'un hébergement comme Render s'efface à chaque redéploiement.
+
+    La ligne en base survit, pas le PDF : réimprimer un reçu doit continuer à
+    fonctionner au lieu de renvoyer une erreur.
+    """
+    creer_lot(quantite=10)
+    creation = api_admin.post(
+        VENTES, {"articles": [{"produit": produit.pk, "quantite": "1"}]}, format="json"
+    )
+    url = f"{VENTES}{creation.data['id']}/recu/?gabarit=TICKET"
+
+    api_admin.get(url)
+
+    # La disparition est simulée en pointant la ligne vers un fichier absent
+    # plutôt qu'en effaçant le PDF : la réponse précédente garde le fichier
+    # ouvert, et sous Windows un fichier ouvert ne peut pas être supprimé.
+    # Ce qui est vérifié reste identique — une ligne en base sans fichier.
+    recu = Recu.objects.get()
+    recu.fichier.name = "recus/efface-au-redeploiement.pdf"
+    recu.save(update_fields=["fichier"])
+
+    reponse = api_admin.get(url)
+
+    assert reponse.status_code == 200
+    assert b"".join(reponse.streaming_content).startswith(b"%PDF")
+    assert Recu.objects.count() == 1

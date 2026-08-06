@@ -1,0 +1,20 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jamais dans l'image : les secrets viennent des variables d'environnement de
+# l'hébergeur, pas d'un fichier embarqué.
+.env
+.env.*
+!.env.example
+
+# Régénérés au build ; les reçus déjà produits ne suivent pas l'image.
+staticfiles/
+media/
+
+*.sqlite3

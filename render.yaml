@@ -1,0 +1,70 @@
+# Déploiement de l'API sur Render.
+#
+# Le frontend n'est pas ici : il part sur Vercel (voir frontend/vercel.json).
+#
+# Les valeurs marquées `sync: false` ne sont pas versionnées — Render les
+# demande à la création du service, et elles restent dans son tableau de bord.
+# Rien de sensible ne doit apparaître dans ce fichier, qui est public avec le
+# dépôt.
+
+services:
+  - type: web
+    name: veto-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Frankfurt : la base Supabase du projet est en Europe. Un serveur
+    # américain ajouterait un aller-retour transatlantique à chaque requête SQL.
+    region: frankfurt
+    plan: free
+    healthCheckPath: /sante/
+    envVars:
+      # Générée par Render et jamais connue de personne : rien dans
+      # l'application ne dépend d'une clé stable d'un déploiement à l'autre.
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: DEBUG
+        value: "False"
+
+      # Mot de passe unique protégeant tout le site. Sans lui, l'application
+      # refuse de démarrer quand DEBUG=False.
+      - key: ACCES_MOT_DE_PASSE
+        sync: false
+      - key: ACCES_DUREE_SESSION_SECONDES
+        value: "43200"
+
+      # Chaîne du *transaction pooler* Supabase (port 6543).
+      - key: DATABASE_URL
+        sync: false
+      # Le transaction pooler accepte largement les connexions persistantes ;
+      # les garder ouvertes évite une poignée de main TLS par requête.
+      - key: CONN_MAX_AGE
+        value: "600"
+      - key: POOLER_TRANSACTION
+        value: "True"
+
+      # Domaine attribué par Render, par exemple veto-api.onrender.com
+      - key: ALLOWED_HOSTS
+        sync: false
+      # Domaine Vercel du frontend, protocole compris :
+      # https://veto.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+      - key: TIME_ZONE
+        value: Africa/Ouagadougou
+      - key: SEUIL_ALERTE_PEREMPTION_JOURS
+        value: "60"
+      - key: LOG_LEVEL
+        value: INFO
+
+      # Coordonnées imprimées sur les reçus remis aux clients.
+      - key: COMMERCE_NOM
+        sync: false
+      - key: COMMERCE_ADRESSE
+        sync: false
+      - key: COMMERCE_TELEPHONE
+        sync: false
+      - key: COMMERCE_MENTION
+        sync: false

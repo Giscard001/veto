@@ -15,7 +15,7 @@ frontend/   Application web React + TypeScript + Vite
 | Couche | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, Motion, TanStack Query, React Router |
-| Backend | Django 6, Django REST Framework, JWT (simplejwt) |
+| Backend | Django 6, Django REST Framework |
 | Base de données | PostgreSQL (Supabase) |
 | Reçus PDF | Playwright / Chromium (HTML/CSS → PDF) |
 
@@ -71,18 +71,85 @@ inventée sur un document remis à un client.
 
 ## Accès à l'application
 
-**L'application n'a pas d'authentification.** Elle est utilisée par une seule
-personne, sur le poste du commerce : il n'y a ni page de connexion, ni comptes,
-ni rôles. Un compte « opérateur » unique subsiste en base, auquel les ventes,
-les mouvements de stock et le journal d'activité sont rattachés — ces liens sont
-obligatoires et rendent l'historique cohérent.
+**Un seul mot de passe protège tout le site.** Il n'y a ni comptes, ni
+inscription, ni rôles : l'outil sert un commerce tenu par une personne. Le mot
+de passe est celui posé dans `ACCES_MOT_DE_PASSE` côté serveur.
 
-Conséquence à traiter au déploiement : **quiconque atteint l'adresse de
-l'application accède à tout** — prix d'achat, marges, historique des ventes,
-fiches clients. L'accès réseau doit être restreint à la machine ou au réseau
-local du commerce. Ne pas exposer l'API sur Internet en l'état.
+Le déroulé : l'écran d'entrée l'échange une fois contre un jeton signé
+(`django.core.signing`), conservé par le navigateur et envoyé en en-tête
+`Authorization: Bearer …` sur chaque appel. Le jeton expire au bout de
+`ACCES_DUREE_SESSION_SECONDES` (12 h par défaut), après quoi le mot de passe est
+redemandé. Changer le mot de passe invalide les jetons en circulation.
+
+Toutes les routes de l'API l'exigent, sauf `POST /api/v1/acces/` — celle qui le
+délivre — et `/sante/`, qui ne renvoie qu'un `{"statut": "ok"}`.
+
+Le mot de passe ne protège pas *des* utilisateurs les uns des autres : qui
+l'a peut tout faire, y compris annuler des ventes. Ce que l'application
+authentifie, c'est le commerce, pas une personne. Un compte « opérateur »
+unique subsiste en base, auquel les ventes, les mouvements de stock et le
+journal d'activité sont rattachés.
 
 L'admin Django (`/admin/`) conserve, lui, son authentification propre.
+
+## Déploiement
+
+Le frontend part sur **Vercel**, l'API sur **Render**, la base reste sur
+**Supabase**. Les deux fichiers de configuration sont versionnés :
+[`render.yaml`](render.yaml) et [`frontend/vercel.json`](frontend/vercel.json).
+
+### API — Render
+
+Le service tourne en **Docker**, pas dans l'environnement Python natif de
+Render : la génération des reçus lance un vrai Chromium, qui réclame une
+trentaine de bibliothèques système. Les installer demanderait `apt`, donc des
+droits que l'environnement natif n'accorde pas. L'image officielle Playwright
+([`backend/Dockerfile`](backend/Dockerfile)) les porte déjà.
+
+Sa version doit rester alignée sur celle de `playwright` dans
+`requirements.txt` — Playwright refuse de démarrer un navigateur qu'il n'a pas
+installé lui-même. Mettre l'un à jour, c'est mettre l'autre à jour.
+
+1. *New* → *Blueprint*, pointer sur le dépôt : Render lit `render.yaml`.
+2. Renseigner les variables marquées `sync: false` — elles ne sont pas dans le
+   dépôt : `ACCES_MOT_DE_PASSE`, `DATABASE_URL` (transaction pooler Supabase,
+   port 6543), `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, et les quatre
+   `COMMERCE_*` imprimées sur les reçus.
+3. `ALLOWED_HOSTS` reçoit le domaine Render (`veto-api.onrender.com`, sans
+   protocole) ; `CORS_ALLOWED_ORIGINS` reçoit le domaine Vercel **avec**
+   protocole (`https://veto.vercel.app`).
+
+Les migrations sont jouées au démarrage du conteneur : l'offre gratuite n'a pas
+d'étape de pré-déploiement, et l'application tourne en un seul exemplaire.
+
+### Interface — Vercel
+
+*Root Directory* = `frontend`. Une seule variable d'environnement :
+`VITE_API_URL` = l'adresse du service Render, **sans** `/api/v1` — le client
+HTTP l'ajoute. Sans elle, l'application interrogerait Vercel au lieu de l'API.
+
+`vercel.json` réécrit toutes les routes vers `index.html` : sans cela, ouvrir
+directement `/stock` renverrait un 404 de Vercel, puisque le routage vit dans
+le navigateur. Les fichiers réellement présents (les `assets/`, `sw.js`) sont
+servis avant la réécriture.
+
+### Ce qu'il faut savoir de l'offre gratuite
+
+- **Render endort le service au bout de 15 min sans requête.** Le premier appel
+  qui le réveille prend une cinquantaine de secondes ; l'écran d'accès semble
+  alors bloqué. Le plan payant supprime cette mise en veille.
+- **Supabase met le projet en pause après une semaine sans activité.** Il faut
+  le réactiver depuis le tableau de bord.
+- **Le disque de Render est éphémère** : tout fichier écrit disparaît à chaque
+  redéploiement. Les PDF de reçus sont donc regénérés à la demande quand le
+  fichier a disparu mais que la ligne existe encore en base. Conséquence
+  assumée : un reçu réimprimé après un changement de gabarit ou de coordonnées
+  ne sera pas l'exact jumeau de celui remis au client. Passer les médias sur un
+  stockage objet (Supabase Storage, S3) lèverait la réserve.
+- **512 Mo de mémoire.** D'où un seul worker gunicorn : Chromium occupe déjà
+  200 à 300 Mo pendant la génération d'un reçu.
+- **Région** : `frankfurt`, parce que la base Supabase est en Irlande. Un
+  serveur américain ajouterait un aller-retour transatlantique à chaque requête.
 
 ## Accès à la base Supabase
 
